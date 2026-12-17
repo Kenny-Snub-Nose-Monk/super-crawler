@@ -318,16 +318,15 @@ facts:
       - source: gazette_2025_basic_living
         quote: 114年度每人基本生活所需之費用，新臺幣（下同）213,000元
   basic_living_2026:
-    label: Basic living expense per person, tax year 2026 (provisional)
-    value: 213000
-    display: NT$213,000 (provisional)
+    label: Basic living expense per person, tax year 2026
+    value: 220000
+    display: NT$220,000
     year: 2026
-    provisional: true
     topics: [deductions]
-    note: The 2026 amount is announced in late November 2026. Until then the 2025 amount stands in, so 2026 estimates for low incomes may move slightly.
+    note: Announced by MOF on 1 December 2026, NT$7,000 more than 2025. Applies to the 2026 return filed in May 2027.
     evidence:
-      - source: gazette_2025_basic_living
-        quote: 114年度每人基本生活所需之費用，新臺幣（下同）213,000元
+      - source: mof_basic_living_2026
+        quote: 公告115年度每人基本生活所需費用金額為新臺幣（下同）22萬元
   brackets_2025:
     label: Progressive rates, tax year 2025
     value: [[590000, 0.05, 0], [1330000, 0.12, 29500], [2660000, 0.20, 118300], [4980000, 0.30, 384300], [null, 0.40, 1080300]]

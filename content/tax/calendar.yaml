@@ -29,10 +29,9 @@ items:
     title: Second refund batch
     text: Refunds for returns filed by 1 June with a 2D barcode or on paper. Watch out for refund scams — the tax office never asks you to click a link or use an ATM.
     fact: refunds_2026
-  - date: "2026-11-30"
-    approx: true
+  - date: "2026-12-01"
     title: 2026 basic living expense announced
-    text: MOF publishes the last missing 2026 amount in late November. Until then our 2026 estimates use the 2025 figure.
+    text: MOF set the 2026 basic living expense at NT$220,000 per person, NT$7,000 more than 2025. Every 2026 amount is now final.
     fact: basic_living_2026
   - date: "2026-12-31"
     title: Last day of tax year 2026

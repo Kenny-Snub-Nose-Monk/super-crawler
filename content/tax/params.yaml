@@ -31,7 +31,7 @@ years:
     standard_single: standard_single_2026
     standard_married: standard_married_2026
     salary_deduction: salary_deduction_2026
-    basic_living: basic_living_2026       # 暫用 2025 年度的金額，facts 標了 provisional
+    basic_living: basic_living_2026       # 115-12-01 公告
     brackets: brackets_2026
     amt_exemption: amt_exemption_2026
     min_wage: min_wage_2026

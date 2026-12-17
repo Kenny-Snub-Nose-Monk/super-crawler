@@ -80,10 +80,12 @@ check("年薪 100 萬：5% 級距，租金扣 18 萬上限 → 17,800", r.total 
 
 console.log("\n6. 家庭：未成年子女加成（2026 起）與基本生活費差額");
 r = estimate({ days: 365, salary: 3000000, married: true, dependents: 2, minors: 2 }, P26);
-check("已婚、兩名未成年子女 → 231,100（含基本生活費差額 75,000）", r.total === 231100, r.total);
-check("明細裡有基本生活費差額", r.lines.some((l) => l.fact === "basic_living" && l.amount === -75000));
+// 4 人 × 基本生活費 220,000 = 880,000；免稅額 2×101,000 + 2×151,500 + 標準扣除 272,000 = 777,000
+// 差額 103,000；淨額 3,000,000 − 227,000 − 777,000 − 103,000 = 1,893,000 → 122,900 + 513,000 × 20%
+check("已婚、兩名未成年子女 → 225,500（含基本生活費差額 103,000）", r.total === 225500, r.total);
+check("明細裡有基本生活費差額", r.lines.some((l) => l.fact === "basic_living" && l.amount === -103000));
 r = estimate({ days: 365, salary: 3000000, married: true, dependents: 2, minors: 2 }, P25);
-check("同一家人在 2025 年度（沒有子女加成）稅比較高", r.total > 231100, r.total);
+check("同一家人在 2025 年度（沒有子女加成）稅比較高", r.total > 225500, r.total);
 
 console.log("\n7. 外國特定專業人才（第 22 條）");
 r = estimate({ days: 365, salary: 8200000, specialTalent: true }, P26);

@@ -222,7 +222,7 @@ export function estimate(input, P) {
   if (talent) notes.push("The incentive is not automatic: apply with your return before the filing deadline, or you lose that year's benefit.");
   if (married) notes.push("Assumes your spouse has no Taiwan income. If you both earn here, MOF's official calculator compares joint and separate computation.");
   if (leaving) notes.push("Leaving for good: exemptions, the standard deduction and the basic living expense are prorated by your days here, and you file before you leave.");
-  if (P.basic_living.provisional) notes.push("Uses the 2025 basic living expense until the 2026 figure is announced in late November 2026.");
+  if (P.basic_living.provisional) notes.push(`Uses the ${P.year - 1} basic living expense until the ${P.year} amount is announced (usually late November).`);
   notes.push("If your employer withheld 18% before you reached 183 days, the difference comes back as a refund after you file.");
 
   // 有填、但沒有改變稅額的欄位：為什麼沒有作用（試算頁顯示在欄位下面）

@@ -47,7 +47,8 @@ def main():
     check("2025 與 2026 兩個年度", sorted(years) == ["2025", "2026"], sorted(years))
     check("2026 免稅額 101,000，指到 exemption_2026",
           years["2026"]["exemption"]["value"] == 101000 and years["2026"]["exemption"]["fact"] == "exemption_2026")
-    check("2026 基本生活費標成暫定", years["2026"]["basic_living"]["provisional"] is True)
+    check("2026 基本生活費 220,000（115-12-01 公告），不再是暫定",
+          years["2026"]["basic_living"]["value"] == 220000 and years["2026"]["basic_living"]["provisional"] is False)
     check("共用參數有 183 天門檻", tax["params"]["shared"]["residency_days"]["value"] == 183)
     check("級距是五段", len(years["2026"]["brackets"]["value"]) == 5)
 
