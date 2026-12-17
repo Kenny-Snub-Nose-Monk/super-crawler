@@ -1491,6 +1491,27 @@
   "url": "https://www.etax.nat.gov.tw/etwmain/alien-tax-service/alien-tax-faq/xGgNRwQ"
  },
  {
+  "changed_at": "2026-12-17T17:42:24+08:00",
+  "chars": 771,
+  "content_hash": "9bdd8b77e183321a",
+  "error": null,
+  "first_seen": "2026-12-17T17:42:24+08:00",
+  "http_status": 200,
+  "id": "mof_basic_living_2026",
+  "kind": "government",
+  "lang": "zh",
+  "last_checked": "2026-12-17T17:42:24+08:00",
+  "last_ok": "2026-12-17T17:42:24+08:00",
+  "note": "115-12-01 公告；116 年 5 月申報 115 年度綜所稅適用",
+  "page_title": "公告115年度每人基本生活所需費用金額-財政部全球資訊網",
+  "page_updated": "2026-12-01",
+  "parent": null,
+  "publisher": "財政部",
+  "status": "ok",
+  "title": "財政部新聞稿｜公告115年度每人基本生活所需費用金額",
+  "url": "https://www.mof.gov.tw/singlehtml/384fb3077bb349ea973e7fc6f13b6974?cntId=eaa048b49f3e42b6a31f9851fc907866"
+ },
+ {
   "changed_at": "2026-12-11T15:34:33+08:00",
   "chars": 1226,
   "content_hash": "e1e571195475817c",
