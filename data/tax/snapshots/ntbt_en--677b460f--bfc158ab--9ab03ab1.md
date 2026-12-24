@@ -2,7 +2,7 @@
 
 - 來源：https://www.ntbt.gov.tw/English/multiplehtml/9ab03ab159f94181abab5d1ba60d89c4
 - 頁面標題：Exemption and Deductions-National Taxation Bureau of Taipei
-- 頁面標示更新：2025-12-10
+- 頁面標示更新：2026-12-21
 
 ---
 
@@ -12,7 +12,7 @@ Exemption and Deductions
 
 Residents of the R.O.C. are entitled to have the following exemptions and deductions:
 
-(1) Exemption: There is an NT$97,000 exemption for each taxpayer, spouse, and dependent. In the case that the taxpayer, his/her spouse, or their lineal ascendants have attained 70 years of age, the exemption will be NT$145,500. The dependents must be:
+(1) Exemption: There is an NT$101,000 exemption for each taxpayer, spouse, and dependent. In the case that the taxpayer, his/her spouse, or their lineal ascendants have attained 70 years of age and the minor child, the exemption will be NT$151,500. The dependents must be:
 
 - Lineal ascendants of the taxpayer or his/her spouse having attained 60 years of age or being incapable of earning a livelihood and being supported by the taxpayer.
 
@@ -27,7 +27,7 @@ To claim exemption for the spouse or the dependent (excluding other dependents, 
 
 (2) Deductions: A taxpayer may select either the “Standard Deduction” or “Itemized Deductions” and may, in addition thereto, declare special deductions:
 
-- Standard Deduction: There is an NT$131,000 deduction for a single person and an NT$262,000 deduction for a married couple filing a joint return (even if only one of the couple had income).
+- Standard Deduction: There is an NT$136,000 deduction for a single person and an NT$272,000 deduction for a married couple filing a joint return (even if only one of the couple had income).
 
 - Itemized Deductions: Original receipts for (a) to (f) deductions below must be attached.
 
@@ -36,7 +36,7 @@ i. The following kinds of donation are fully deductible: Donations made to natio
 ii. The deduction of the following kinds of donation should not be more than 20% of gross income: Donations made to officially registered educational, cultural, public welfare, and charitable organizations or agencies, or to specific athletes through a designated account set up by the central authority under the Sports Industry Development
 Act.
 
-- Insurance Premiums: Premiums paid for life insurance, labor insurance, national annuity insurance, employment insurance and insurance for military personnel, public functionaries and teachers, of the taxpayer, his/her spouse, and their lineal dependents filing jointly are deductible. However, the deductions, excluding those for national health insurance, shall not exceed NT$24,000 for each person per year; premiums paid for national health insurance are fully deductible.
+- Insurance Premiums: Premiums paid for life insurance, of the taxpayer, his/her spouse, and their lineal dependents filing jointly are deductible. However, the deductions, shall not exceed NT$24,000 for each person per year; premiums paid for national health insurance , labor insurance, farmer health insurance, national pension insurance, and insurance for military personnel, public servants or teachers are fully deductible.
 
 - Medical and Maternity Expenses: Medical and maternity expenses incurred by the taxpayer, his/her spouse, and their dependents filing jointly and supported by the taxpayer are deductible, provided that the payment so made is limited to public hospitals, specially contracted hospitals or clinics for the National Health Insurance, or those hospitals having complete and correct accounting records as recognized by the Ministry of Finance. However, no deduction shall be allowed for the portion covered by insurance payments. Claims for deductions of fees paid to foreign hospitals must be supported by evidence of the officially registered status of the hospital concerned. If the taxpayer, his/her spouse, or any dependent in a joint return, who needs long-term nursing services due to lack of capacity to take care of himself/herself, may submit the medical payment receipts from the hospitals or clinics mentioned above for deduction.
 
@@ -55,7 +55,7 @@ iii. The interest derived from asset-backed securities issued in accordance with
 iv. The interest derived from repo (RP/RS) trade whereby an individual purchases securities or short-term commercial papers as listed in preceding items ii. and iii from January 1, 2010.
 
 - Special Deduction for Disability:
-There is an NT$218,000 deduction for each taxpayer, spouse, and dependent who is a mental patient or a disabled person. A copy of the disability identification issued by the relevant authority of the R.O.C. in accordance with the provision of applicable laws should be attached when claiming this deduction.
+There is an NT$227,000 deduction for each taxpayer, spouse, and dependent who is a mental patient or a disabled person. A copy of the disability identification issued by the relevant authority of the R.O.C. in accordance with the provision of applicable laws should be attached when claiming this deduction.
 
 - Special Deduction for Tuition:
 The taxpayer may claim a maximum deduction of NT$25,000 for each child attending college/university (the student certificate and tuition receipt should be attached when claiming the deduction). However, no deduction can be claimed for a child who is attending an open university, an open junior college, or a five-year junior college for the first three years, as well as collecting a government subsidy.
@@ -73,16 +73,16 @@ i. After deducting the long-term care deduction and rent for housing deduction, 
 ii. Opting for the single tax rate of 28% on the total amount of the dividends and earnings computed separately.
 iii. The amount of the basic income is greater than NT$7,500,000.
 
-(3) Basic Living Expense Difference: The basic living expense per person, NT$213,000, announced by the central authority in 2025, will be multiplied by the number of taxpayer, spouse, and dependents of that tax return to compute the total basic living expense. If the amount of total basic living expense is higher than the sum of exemptions, standard deduction (or itemized deduction), special deduction for savings and investment, special deduction for disability, special deduction for tuition, special deduction for pre-school children, special deduction for long-term care, and special deduction for rent for housing, the difference can be used as an additional deduction from the gross consolidated income.
+(3) Basic Living Expense Difference: The basic living expense per person, NT$220,000, announced by the central authority in 2026, will be multiplied by the number of taxpayer, spouse, and dependents of that tax return to compute the total basic living expense. If the amount of total basic living expense is higher than the sum of exemptions, standard deduction (or itemized deduction), special deduction for savings and investment, special deduction for disability, special deduction for tuition, special deduction for pre-school children, special deduction for long-term care, and special deduction for rent for housing, the difference can be used as an additional deduction from the gross consolidated income.
 
 If a resident of the R.O.C. intends to depart and will not return within the same calendar year, the amounts for exemptions, standard deduction, and basic living expense shall be calculated in proportion to the total number of days he/she stayed in the R.O.C.
 
 ► Table of Exemption and Deduction
 
-- The Table of Exemption and Deduction from Year 2019 to Year 2026 [PDF]
+- The Table of Exemption and Deduction from Year 2019 to Year 2027 [PDF]
 
 ► Table of Basic Living Expense
 
-- The Table of Basic Living Expense from Year 2019 to Year 2025 [PDF]
+- The Table of Basic Living Expense from Year 2019 to Year 2026 [PDF]
 
-Last updated：2025-12-10
+Last updated：2026-12-21
