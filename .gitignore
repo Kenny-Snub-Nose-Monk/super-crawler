@@ -15,3 +15,13 @@ site/data/
 
 # impeccable 的審查截圖：每輪重新拍，不進版控
 .impeccable/review/
+
+# Terraform：provider 快取與本機狀態不進版控（狀態在 gs://nexus-ma-tfstate）
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Firebase CLI 的快取與除錯紀錄
+.firebase/
+firebase-debug.log*

@@ -6,6 +6,18 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": ["scripts/serve_site.py", "--port", "8765"],
       "port": 8765
+    },
+    {
+      "name": "firebase",
+      "runtimeExecutable": "firebase",
+      "runtimeArgs": ["emulators:start", "--only", "hosting", "--project", "demo-ma"],
+      "port": 5002
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "go",
+      "runtimeArgs": ["-C", "api", "run", "./cmd/server"],
+      "port": 8080
     }
   ]
 }

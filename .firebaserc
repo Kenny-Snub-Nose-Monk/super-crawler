@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "staging": "nexus-ma-staging",
+    "prod": "nexus-ma-prod"
+  }
+}

@@ -1,0 +1,153 @@
+name: firebase
+
+# 把網站部署到 Firebase Hosting。搬遷期間與 pages.yml（GitHub Pages）並行，兩邊內容相同。
+#
+#   staging  https://nexus-ma-staging.web.app
+#            main 有變動、每週 collect 跑完、或手動執行（可以選任何分支，方便 QA 驗收 PR）
+#   prod     https://nexus-ma-prod.web.app（之後是 ma.nexuscorp.io）
+#            手動選 prod，或每週 collect 跑完；只從 main 部署，而且要先在 staging 部署成功
+#
+# prod 要不要有人按核准，由 GitHub 的 Settings → Environments → prod 決定，不寫在這裡。
+#
+# 開關是兩個 repo variable（Settings → Secrets and variables → Actions → Variables），
+# 值是 `terraform output` 的 workload_identity_provider。沒設定的環境整個 job 會略過，不會紅燈：
+#   STAGING_WIF_PROVIDER / PROD_WIF_PROVIDER
+# 這不是機密。repo 裡不放任何金鑰。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "content/**"
+      - "data/**"
+      - "crawler/**"
+      - "scripts/export_site_data.py"
+      - "firebase.json"
+      - ".github/workflows/firebase.yml"
+  workflow_run:
+    workflows: [collect]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 部署到哪裡（prod 會先部署 staging）
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase
+  cancel-in-progress: false
+
+env:
+  FIREBASE_TOOLS_VERSION: "16.0.0"
+
+jobs:
+  build:
+    # collect 失敗時不重新部署，網站維持上一版
+    if: >-
+      (vars.STAGING_WIF_PROVIDER != '' || vars.PROD_WIF_PROVIDER != '') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # workflow_run 預設 checkout 觸發時的 commit；要拿 collect 剛 push 的最新資料
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 匯出網站資料
+        run: python scripts/export_site_data.py
+
+      - name: 試算與搜尋的測試（用剛匯出的資料）
+        run: |
+          node tests/test_tax_js.mjs
+          node tests/test_search_js.mjs
+          node tests/test_query_js.mjs
+          node tests/test_event_js.mjs
+
+      # staging 與 prod 部署同一份檔案，不各自重新匯出
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: |
+            site
+            firebase.json
+          if-no-files-found: error
+          retention-days: 7
+
+  staging:
+    needs: build
+    if: vars.STAGING_WIF_PROVIDER != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write       # 換 GCP 短期憑證（WIF）
+    environment:
+      name: staging
+      url: https://nexus-ma-staging.web.app
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+
+      - name: 不讓搜尋引擎收錄 staging
+        run: |
+          jq '.hosting.headers[0].headers += [{"key": "X-Robots-Tag", "value": "noindex"}]' firebase.json > firebase.tmp
+          mv firebase.tmp firebase.json
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.STAGING_WIF_PROVIDER }}
+          service_account: gh-deployer@nexus-ma-staging.iam.gserviceaccount.com
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: 部署
+        run: npx --yes "firebase-tools@$FIREBASE_TOOLS_VERSION" deploy --only hosting --project nexus-ma-staging --non-interactive
+
+      - name: 確認網址有回應
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null https://nexus-ma-staging.web.app/data/content.json
+
+  prod:
+    needs: [build, staging]
+    if: >-
+      vars.PROD_WIF_PROVIDER != '' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_run' || inputs.target == 'prod')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment:
+      name: prod
+      url: https://nexus-ma-prod.web.app
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.PROD_WIF_PROVIDER }}
+          service_account: gh-deployer@nexus-ma-prod.iam.gserviceaccount.com
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: 部署
+        run: npx --yes "firebase-tools@$FIREBASE_TOOLS_VERSION" deploy --only hosting --project nexus-ma-prod --non-interactive
+
+      - name: 確認網址有回應
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null https://nexus-ma-prod.web.app/data/content.json
