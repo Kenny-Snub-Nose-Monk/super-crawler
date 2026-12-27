@@ -1,0 +1,69 @@
+name: api
+
+# 搜尋 API 的測試。部署到 Cloud Run 的部分等雲端資源建好再加。
+#
+# site/ 與 content/ 也會觸發：網站的 JS 與 Go 是同一套搜尋規則的兩份實作，
+# 只改其中一邊，比對測試就要失敗。
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+      - "site/query.js"
+      - "site/lib/**"
+      - "site/views/events.js"
+      - "content/**"
+      - "scripts/export_site_data.py"
+      - "tests/fixtures/query_cases.json"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - "site/query.js"
+      - "site/lib/**"
+      - "site/views/events.js"
+      - "content/**"
+      - "scripts/export_site_data.py"
+      - "tests/fixtures/query_cases.json"
+      - ".github/workflows/api.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: 匯出網站資料（比對測試用）
+        run: python scripts/export_site_data.py
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: api/go.mod
+          cache: false       # 沒有外部相依
+
+      - name: 格式與靜態檢查
+        working-directory: api
+        run: |
+          test -z "$(gofmt -l .)" || { gofmt -d .; exit 1; }
+          go vet ./...
+
+      - name: 測試（含 JS 與 Go 逐筆比對）
+        working-directory: api
+        env:
+          PARITY: "1"
+        run: go test -race ./...
+
+      - name: 映像建得起來
+        run: docker build -t ma-api api
