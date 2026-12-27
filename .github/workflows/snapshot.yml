@@ -1,0 +1,61 @@
+name: snapshot
+
+# 每週抓取跑完後，把結果另存一份到 Cloud Storage（staging 與 prod 各一份）。
+# git 裡的資料照舊；這裡是給之後的搜尋 API 讀的。
+#
+# 刻意不寫進 collect.yml：那邊的 job 一紅，pages.yml 就不會重新部署網站。
+# 雲端上傳失敗不該擋住網站更新。
+#
+# 開關與 firebase.yml 相同（STAGING_WIF_PROVIDER / PROD_WIF_PROVIDER），沒設定就略過。
+
+on:
+  workflow_run:
+    workflows: [collect]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write       # 換 GCP 短期憑證（WIF）
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: nexus-ma-staging
+            wif: ${{ vars.STAGING_WIF_PROVIDER }}
+          - project: nexus-ma-prod
+            wif: ${{ vars.PROD_WIF_PROVIDER }}
+    steps:
+      - name: 這個環境還沒設定
+        if: matrix.wif == ''
+        run: echo "::notice::${{ matrix.project }} 還沒設定 WIF，略過"
+
+      - uses: actions/checkout@v6
+        if: matrix.wif != ''
+        with:
+          ref: main
+          fetch-depth: 0     # 快照名稱取自最後一個動到 data/ 的 commit
+
+      - uses: google-github-actions/auth@v3
+        if: matrix.wif != ''
+        with:
+          workload_identity_provider: ${{ matrix.wif }}
+          service_account: gh-deployer@${{ matrix.project }}.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+        if: matrix.wif != ''
+
+      - name: 上傳快照
+        if: matrix.wif != ''
+        run: scripts/upload_snapshot.sh ${{ matrix.project }}-data
