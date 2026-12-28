@@ -19,7 +19,6 @@ import * as search from "./views/search.js";
 import * as eventView from "./views/event.js";
 import * as tax from "./views/tax.js";
 import * as guide from "./views/guide.js";
-import * as calculator from "./views/calculator.js";
 import * as saved from "./views/saved.js";
 import * as about from "./views/about.js";
 
@@ -31,7 +30,6 @@ const ROUTES = [
   [/^\/search$/, search],
   [/^\/event\/(.+)$/, eventView],
   [/^\/tax$/, tax],
-  [/^\/tax\/calculator$/, calculator],
   [/^\/guide\/([\w-]+)$/, guide],
   [/^\/saved$/, saved],
   [/^\/about$/, about],
@@ -98,6 +96,11 @@ function onLocationChange() {
 export function render({ fromAgent = false } = {}) {
   lastHash = location.hash;
   const route = parseHash();
+  // 試算頁已經拿掉：分享出去的舊連結帶著天數，轉到稅務頁的同一個天數
+  if (route.path === "/tax/calculator") {
+    navigate("/tax", { days: route.params.get("days") }, { replace: true });
+    return;
+  }
   let match = null, view = null;
   for (const [rx, mod] of ROUTES) {
     match = route.path.match(rx);
@@ -133,7 +136,6 @@ function highlightNav(path) {
   const section = path === "/" ? "home"
     : path.startsWith("/event") ? "events"
     : path.startsWith("/topic") ? "topics"
-    : path === "/tax/calculator" ? "calculator"
     : path.startsWith("/tax") || path.startsWith("/guide") ? "tax"
     : path.slice(1).split("/")[0];
   for (const a of document.querySelectorAll("[data-nav]")) {

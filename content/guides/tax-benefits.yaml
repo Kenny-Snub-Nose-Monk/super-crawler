@@ -97,4 +97,4 @@ sections:
             - { label: Regular resident, input: { year: 2026, days: 365, salary: 3500000, overseasIncome: 12000000 } }
             - { label: Using the incentive, input: { year: 2026, days: 365, salary: 3500000, overseasIncome: 12000000, specialTalent: true } }
 sources: [ntbt_special_talent_intro, ntbt_en_special_talent_intro, law_foreign_professionals_act, law_special_talent_regulation, mof_special_talent_regulation_2026, talent_faq_tax, talent_gold_card_amendments, mof_ruling_stock_options, mof_nonresident_rates, law_income_basic_tax, gazette_2026_amt, ntbt_resident_basic_tax]
-related: [tax-rates, tax-in-taiwan, how-to-file]
+related: []   # 稅務指南的最後一篇

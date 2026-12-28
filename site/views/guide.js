@@ -14,7 +14,7 @@ import { eventRow, factCard, calcBlock, guideRow, saveButton, emptyState, notFou
 const PROMPTS = {
   "tax-in-taiwan": ["I moved to Taipei in March 2026 on a Gold Card. Do I file a tax return next May?", "What changes if I leave Taiwan for good in November?"],
   "183-day-rule": ["I arrived on 10 March 2026 and spent 3 weeks abroad in August. Am I a tax resident for 2026?", "What is the latest date I can arrive this year and still be a resident?"],
-  "tax-rates": ["Estimate my 2026 tax on a NT$4.2M salary as a resident, single, no dependants.", "How much more would I pay as a non-resident?"],
+  "tax-rates": ["Which tax bracket applies to a NT$4.2M salary for a resident in 2026?", "How are non-residents taxed differently from residents?"],
   "how-to-file": ["What documents do I need to file in May, and when do refunds arrive?", "Can someone file for me if I've already left Taiwan?"],
   "employer-withholding": ["My employer withheld 18% from January to June. Will I get it back?", "I'm paid by my company in Singapore while working in Taipei — what do I report?"],
   "tax-benefits": ["Do I qualify for the special professional tax incentive with a NT$5M salary and a Gold Card?", "How are stock options from my US parent company taxed in Taiwan?"],
@@ -105,7 +105,7 @@ export function render({ args, params, state, fromAgent }) {
   const g = state.guidesBySlug[args[0]];
   if (!g) {
     return notFound("Guide not found", "There's no guide at this address. The link may be mistyped, or the guide was renamed.",
-      [["#/tax", "See all tax guides"], ["#/tax/calculator", "Open the tax calculator"], ["#/search", "Search the site"]]);
+      [["#/tax", "See all tax guides"], ["#/search", "Search the site"]]);
   }
   const ctx = { facts: state.facts, onFact: null };
   const article = h("article", { class: "guide-body" });
@@ -165,7 +165,7 @@ export function render({ args, params, state, fromAgent }) {
     article.append(h("aside", { class: "ask-card" },
       h("div", null,
         h("h3", null, "Still have a question?"),
-        h("p", null, "On a computer with Claude Code, press “Connect Claude” at the top of the page, then ask in your own words. Claude answers from these guides and figures, runs the calculator and opens the page it used. Click a prompt to copy it."),
+        h("p", null, "On a computer with Claude Code, press “Connect Claude” at the top of the page, then ask in your own words. Claude answers from these guides and figures and opens the page it used. Click a prompt to copy it."),
         h("div", { class: "prompt-chips" }, prompts.map((p) => {
           const b = h("button", { type: "button", class: "prompt-chip" }, p);
           b.addEventListener("click", async () => {

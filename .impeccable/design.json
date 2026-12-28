@@ -214,21 +214,6 @@
           "#e8eff9"
         ]
       },
-      "green-ink": {
-        "role": "tertiary",
-        "displayName": "Ledger Green",
-        "canonical": "oklch(46.7% 0.103 153)",
-        "tonalRamp": [
-          "#001500",
-          "#003207",
-          "#005126",
-          "#287244",
-          "#4d9464",
-          "#70b886",
-          "#94dda9",
-          "#b9ffce"
-        ]
-      },
       "blue-line": {
         "role": "secondary",
         "displayName": "Note Underline",
@@ -243,21 +228,6 @@
           "#b9cae7",
           "#def0ff"
         ]
-      },
-      "red-on-ink": {
-        "role": "primary",
-        "displayName": "Red on Ink",
-        "canonical": "oklch(70.8% 0.184 27)",
-        "tonalRamp": [
-          "#3c0000",
-          "#630000",
-          "#8a0000",
-          "#b21c1e",
-          "#db4841",
-          "#ff6e63",
-          "#ff9486",
-          "#ffbaaa"
-        ]
       }
     },
     "typographyMeta": {
@@ -271,7 +241,7 @@
       },
       "figure": {
         "displayName": "Figure",
-        "purpose": "Report figures in the three- and four-up bands; calculator and home question status words."
+        "purpose": "Report figures in the three- and four-up bands; the home question status word."
       },
       "count-figure": {
         "displayName": "Count Figure",
@@ -536,7 +506,7 @@
       "Don't use text glyphs (arrows, plus and minus signs) as icons or disclosure marks.",
       "Don't use blue for anything that is not provenance, verification or language access.",
       "Don't add small uppercase lines above headings; uppercase labels name the figure, table or list directly beneath them.",
-      "Don't use green anywhere except the calculator's savings line."
+      "Don't use green."
     ]
   }
 }

@@ -54,7 +54,6 @@ export function residencyAsk({ state, params, route, headingLevel = "h2" }) {
   const hint = h("p", { class: "days-hint", id: "days-hint" });
 
   const statusSlot = h("div", { class: "fig" });
-  const estimateLink = h("a", { class: "fig link" });
 
   const paint = (days, { sync = true } = {}) => {
     const d = Math.max(0, Math.min(grid.total, Math.floor(Number(days) || 0)));
@@ -71,10 +70,6 @@ export function residencyAsk({ state, params, route, headingLevel = "h2" }) {
       h("p", { class: "fig-l" }, `Your status for ${year}`),
       h("p", { class: `fig-v${s.tone ? ` ${s.tone}` : ""}` }, s.word, factMark("residency_days", state)),
       h("p", { class: "fig-t" }, s.text));
-    estimateLink.href = `#/tax/calculator?year=${year}&days=${d}`;
-    estimateLink.replaceChildren(
-      h("p", { class: "fig-v" }, "Estimate your tax", h("span", { class: "arrow" }, icon("arrow"))),
-      h("p", { class: "fig-t" }, `Uses your ${d} days. Every line shows the official source it comes from.`));
     if (sync) window.site.navigate(route, { days: d }, { replace: true, render: false });
   };
   input.addEventListener("input", () => paint(input.value));
@@ -92,9 +87,9 @@ export function residencyAsk({ state, params, route, headingLevel = "h2" }) {
       h("label", { for: "days" }, h(headingLevel, { class: "ask-title" }, `How many days have you been in Taiwan in ${year}?`)),
       h("div", { class: "days-field" }, input, unit, sizer),
       hint,
-      h("p", { class: "days-alt" }, "Not sure? ", h("a", { href: `#/tax/calculator?year=${year}&mode=trips` }, "Count from your trips instead"), ": add each arrival and departure and we'll do the counting.")),
+      h("p", { class: "days-alt" }, "Not sure? ", h("a", { href: "#/guide/183-day-rule" }, "See how days are counted"), ", with worked examples for trips in and out.")),
     h("div", { class: "ask-grid" }, grid.el),
-    h("div", { class: "figs" }, statusSlot, deadline, estimateLink));
+    h("div", { class: "figs two" }, statusSlot, deadline));
 
   paint(start, { sync: false });
   return { node, after: () => paint(input.value, { sync: false }) };

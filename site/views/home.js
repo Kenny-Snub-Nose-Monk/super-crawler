@@ -43,7 +43,7 @@ const RELAY_PKG = "@mcp-b/webmcp-local-relay@5.1.0";
 
 const PROMPTS = [
   "Am I a tax resident for 2026 if I arrived on 10 March and spent three weeks abroad in August?",
-  "Estimate my 2026 tax on a NT$4.2M salary as a resident, single, no dependants.",
+  "What changes in my Taiwan tax once I pass 183 days?",
   "What's due next on the Taiwan tax calendar?",
   "Find free, English-friendly events this weekend in Taipei.",
 ];
@@ -87,7 +87,7 @@ function relayStep(n) {
 
 function askStep(n) {
   return step(n, "Ask in your own words",
-    h("p", null, "Claude answers from the same guides, figures and calculator, quotes the official source, and this page moves to the result it used. Press a question to copy it."),
+    h("p", null, "Claude answers from the same guides and figures, quotes the official source, and this page moves to the result it used. Press a question to copy it."),
     h("div", { class: "prompt-chips" }, PROMPTS.map((p) => {
       const b = h("button", { type: "button", class: "prompt-chip" }, p);
       b.addEventListener("click", async () => {
@@ -160,11 +160,11 @@ function connectSection() {
   pick("code");
 
   return chapter("Connect Claude", h("div", null,
-    h("p", { class: "body-text lead-text" }, "Ma offers 8 read-only tools to an AI assistant through WebMCP. A small relay on your computer hands them to Claude. When Claude uses one, this page moves to the same result, so what Claude found is what you see."),
+    h("p", { class: "body-text lead-text" }, `Ma offers ${TOOLS.length} read-only tools to an AI assistant through WebMCP. A small relay on your computer hands them to Claude. When Claude uses one, this page moves to the same result, so what Claude found is what you see.`),
     h("p", { class: "phone-only body-text" }, "Setting this up needs a computer. On a phone, Ma works as a normal website."),
     h("div", { class: "client-pick" }, seg), note,
     codeSteps, desktopSteps,
-    h("h3", { class: "sub-h tools-h" }, "The 8 tools"),
+    h("h3", { class: "sub-h tools-h" }, `The ${TOOLS.length} tools`),
     h("div", { class: "table-wrap stack-sm" }, h("table", { class: "status-table" },
       h("thead", null, h("tr", null, h("th", null, "Tool"), h("th", null, "What it does"))),
       h("tbody", null, TOOLS.map(([n, d]) => h("tr", null, h("td", null, h("code", null, n)), h("td", { dataset: { label: "What it does" } }, d)))))),
@@ -242,7 +242,7 @@ export function render({ state, params }) {
       h("div", null,
         h("p", { class: "q-fig" }, h("span", { class: "n" }, String(picks.total)), h("span", { class: "u" }, `events ${when} · ${englishCount} English-friendly`)),
         h("a", { class: "q-link", href: allHref }, `See what's on ${when}`, icon("arrow")))),
-    q(3, null, "Can Claude do this for me?", "Yes. Connect Claude Code or Claude Desktop, then ask in your own words. It uses the same guides, figures and calculator.",
+    q(3, null, "Can Claude do this for me?", "Yes. Connect Claude Code or Claude Desktop, then ask in your own words. It uses the same guides and figures.",
       toConnect)));
 
   // --- Ma 是什麼 ---
@@ -255,10 +255,10 @@ export function render({ state, params }) {
     h("div", { class: "figs four" },
       figure({ label: "Official pages", value: String(ok), text: "Saved from the Ministry of Finance, the Taxation Bureau, the gazette and the law database." }),
       figure({ label: "Figures checked", value: `${verified}/${facts.length}`, text: "Each one's official sentence re-read every Thursday." }),
-      figure({ label: "Tax guides", value: String(taxGuides), text: "Plus a residency check, a calculator and the tax calendar." }),
+      figure({ label: "Tax guides", value: String(taxGuides), text: "Plus a residency check and the tax calendar." }),
       figure({ label: "Events listed", value: String(listed), text: "In Taipei and New Taipei, from seven public sources." })),
     h("ul", { class: "plain-list principles" },
-      h("li", null, h("strong", null, "Residency first. "), "For a foreigner the day count decides almost everything, so Ma asks it before any tax number. The Ministry of Finance's own calculator skips that step."),
+      h("li", null, h("strong", null, "Residency first. "), "For a foreigner the day count decides almost everything, so Ma asks it before any tax number."),
       h("li", null, h("strong", null, "Show the source. "), "Press any F-number to read the official sentence behind a figure. If an official page changes, the figure is marked “needs review” until a person re-checks it."),
       h("li", null, h("strong", null, "Say what isn't known. "), "“Price not listed” is not “free”. Events keep their original titles instead of a machine translation."),
       h("li", null, h("strong", null, "Not advice. "), "General information for foreign professionals. Confirm with the National Taxation Bureau before you file.")),

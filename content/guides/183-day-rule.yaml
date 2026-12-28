@@ -64,7 +64,7 @@ sections:
           text: >-
             A first year with fewer than 183 days means non-resident withholding — usually a flat 18% — and no
             exemptions or deductions. Moving your start date to on or before 1 July can change the first year's
-            bill noticeably; run both dates through the calculator.
+            bill noticeably.
   - id: midyear
     heading: When your status changes during the year
     blocks:
@@ -85,4 +85,4 @@ sections:
           - { title: "Request the certificate", text: "Ask for the calendar year you are filing for. Bring your ARC or passport (original and copy)." }
           - { title: "Keep it with your return", text: "If the tax office asks how you reached 183 days, this is the document it trusts." }
 sources: [law_income_tax_act, mof_tax_year, mof_day_counting, ntbt_en_period_of_stay, mof_saving_manual_alien, immigration_entry_exit_certificate, mof_withholding_faq_1514]
-related: [tax-in-taiwan, tax-rates, employer-withholding]
+related: [tax-rates, how-to-file, employer-withholding]

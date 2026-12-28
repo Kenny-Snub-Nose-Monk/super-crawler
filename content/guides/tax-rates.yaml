@@ -58,7 +58,7 @@ sections:
     blocks:
       - p: >-
           The same annual salary, taxed as a non-resident (flat 18%) and as a single resident with no other
-          income, tax year 2026. These are computed live by the same code as the calculator.
+          income, tax year 2026. The amounts are worked out from the official figures on this page.
       - compare:
           - { label: "NT$1.5M · non-resident", input: { year: 2026, days: 120, salary: 1500000 } }
           - { label: "NT$1.5M · resident", input: { year: 2026, days: 365, salary: 1500000 } }
@@ -68,7 +68,6 @@ sections:
       - compare:
           - { label: "NT$6M · resident", input: { year: 2026, days: 365, salary: 6000000 } }
           - { label: "NT$6M · resident with incentive", input: { year: 2026, days: 365, salary: 6000000, specialTalent: true } }
-      - p: "Try your own numbers in the [calculator](#/tax/calculator)."
   - id: deductions-that-matter
     heading: Deductions that matter for professionals
     blocks:
@@ -78,4 +77,4 @@ sections:
           - "**Children.** From tax year 2026 each minor child you support carries a {{fact:exemption_minor_2026}} exemption, and children aged six or under add a preschool deduction of {{fact:preschool_deduction}}."
           - "**Dividends.** Taiwan dividends get either a credit of {{fact:dividend_credit}} or a separate {{fact:dividend_separate}} rate — whichever is better for you."
 sources: [law_withholding_rates, mof_nr_threshold_2026, mol_minimum_wage, gazette_2025_amounts, gazette_2026_amounts, gazette_2025_basic_living, mof_faq_resident_deductions, mof_minor_child_2026, law_income_tax_act]
-related: [tax-in-taiwan, 183-day-rule, tax-benefits]
+related: [how-to-file, employer-withholding, tax-benefits]

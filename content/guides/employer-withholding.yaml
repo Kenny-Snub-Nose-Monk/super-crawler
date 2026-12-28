@@ -26,8 +26,8 @@ sections:
           kind: tip
           title: Avoid a May surprise
           text: >-
-            Run your expected year through the [calculator](#/tax/calculator) and compare the total with what
-            your payslips show as withheld. Put the difference aside — or ask payroll to withhold more.
+            Compare your salary with the [[guide:tax-rates|worked examples]] and with what your payslips show as
+            withheld. Put the difference aside — or ask payroll to withhold more.
   - id: non-residents
     heading: If you are a non-resident
     blocks:
@@ -73,4 +73,4 @@ sections:
           Employers that fail to withhold face their own penalties. For you, the risks are
           {{fact:penalty_not_filed}} for not filing and {{fact:penalty_underreported}} for under-reporting.
 sources: [law_withholding_rates, mof_withholding_faq_1514, mof_nr_threshold_2026, dhsc_salary_tax, mof_ruling_stock_options, mof_exemptions, ntbt_nonresident_rate]
-related: [how-to-file, tax-rates, 183-day-rule]
+related: [tax-benefits]

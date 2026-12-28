@@ -14,11 +14,11 @@ Their main job is understanding their own Taiwan tax position: whether they are 
 
 ## Product Purpose
 
-Ma is a static site with two parts: a tax guide plus calculator for foreigners in Taiwan, and a Taipei events finder. **Tax is the main part.** Events are the reason people come back between tax seasons.
+Ma is a static site with two parts: a tax guide for foreigners in Taiwan, and a Taipei events finder. **Tax is the main part.** Events are the reason people come back between tax seasons.
 
-For a foreigner, almost all of their tax depends on one number: how many days they spent in Taiwan during a tax year. The site puts that question first. It decides resident vs non-resident status from a day count or from a list of entry and exit dates, then estimates the tax. The Ministry of Finance's own calculator skips that residency step.
+For a foreigner, almost all of their tax depends on one number: how many days they spent in Taiwan during a tax year. The site puts that question first. It decides resident vs non-resident status from a day count, then points to the guide for that status. It does not calculate a reader's own tax: the calculator was removed on 2026-12-28.
 
-Success: readers know their residency status, have a rough estimate they can trust, know the next deadline, and can trace every figure back to the official source.
+Success: readers know their residency status, understand which rates apply, know the next deadline, and can trace every figure back to the official source.
 
 ## Positioning
 
@@ -31,13 +31,13 @@ The event listings are crawled from several sources and normalized into one tabl
 - Static single-page site with hash routing, deployed on GitHub Pages (`https://kenny-snub-nose-monk.github.io/super-crawler/`). There is no server.
 - Data comes from crawlers that run on GitHub Actions every Thursday night and commit their results back. The site may be opened days after the last export, so time-based status is recomputed when the page loads.
 - Tax content follows the Taiwan tax calendar: the January–December tax year, the May filing season, three refund batches, and annual amount announcements.
-- AI assistants can query the site through WebMCP (`?relay=1` or the header's "Connect Claude"). Its 8 tools drive the page to the same result the user sees (ADR 0002).
+- AI assistants can query the site through WebMCP (`?relay=1` or the header's "Connect Claude"). Its 7 tools drive the page to the same result the user sees (ADR 0002).
 
 ## Capabilities and Constraints
 
-- Tax: 1 overview guide plus 5 in-depth guides (183-day rule, rates, how to file, employer withholding, Gold Card / specialist benefits, equity and overseas income); a residency check and tax calculator; a tax calendar; a guide for English-friendly Taipei.
+- Tax: 1 overview guide plus 5 in-depth guides (183-day rule, rates, how to file, employer withholding, Gold Card / specialist benefits, equity and overseas income); a residency check; a tax calendar; a guide for English-friendly Taipei.
 - Events: search with natural filters (this weekend, free, English), topics, saved events, event series with their other sessions.
-- The calculator hard-codes no amounts. Parameters come from `content/tax/facts.yaml` through the export, and every result line carries its fact id. Deliberately out of scope (and stated on screen with a link to the official calculator): spouse combined vs separate filing, itemized deduction details, foreign tax credit, the two dividend taxation methods.
+- The worked examples in the guides hard-code no tax amounts. `site/lib/tax.js` works them out from `content/tax/facts.yaml` through the export.
 - Event titles are never machine-translated. If a source has an English title, it is shown with an extra "Listed as <original>" line; otherwise the original title is shown.
 - External text is rendered with `textContent` only.
 - Domain vocabulary lives in `CONTEXT.md`.

@@ -14,11 +14,9 @@ colors:
   red-ink: "#b31910"
   red-soft: "#fbe4e1"
   red-wash: "#f0a39d"
-  red-on-ink: "#ff6a5f"
   blue: "#2b4c7e"
   blue-soft: "#dfe6f0"
   blue-line: "#9fb0cc"
-  green-ink: "#1f6a3d"
 typography:
   hero-figure:
     fontFamily: "Archivo, Noto Sans TC, -apple-system, BlinkMacSystemFont, Segoe UI, PingFang TC, Microsoft JhengHei, sans-serif"
@@ -241,7 +239,7 @@ Structure comes from rules, not containers. A 2px ink rule opens every chapter, 
 
 Motion is brief and mechanical: 160 to 220ms with a fast ease-out, never a bounce, never a scroll reveal. The one signature movement is the year grid filling cell by cell (staggered over at most 260ms, instant under reduced motion) as the day count changes.
 
-Scope of this record: every route is composed in this world. Round 1 built the tax hub (#/tax), guides (#/guide/*) and calculator (#/tax/calculator); round 2 rebuilt events, event detail, topics, topic, saved, search and about as an extension of the same system. Round 3 turned the home page (#/) into an intro: a headline, three numbered question rows answered in place (the day count with its status and F-mark, this weekend's live count, a link down to Connect Claude), then a "What Ma is" chapter (four-figure band and a principles list) and a "Connect Claude" chapter (client switch, numbered install steps with copyable commands, the tools table, a "Good to know" list). The full day-count tool (hero input, year grid, status band) moved to the top of #/tax, under the page title. On the event surfaces the date is the visual: no illustrations, a big condensed day numeral instead.
+Scope of this record: every route is composed in this world. Round 1 built the tax hub (#/tax), guides (#/guide/*) and a calculator (removed 2026-12-28); round 2 rebuilt events, event detail, topics, topic, saved, search and about as an extension of the same system. Round 3 turned the home page (#/) into an intro: a headline, three numbered question rows answered in place (the day count with its status and F-mark, this weekend's live count, a link down to Connect Claude), then a "What Ma is" chapter (four-figure band and a principles list) and a "Connect Claude" chapter (client switch, numbered install steps with copyable commands, the tools table, a "Good to know" list). The full day-count tool (hero input, year grid, status band) moved to the top of #/tax, under the page title. On the event surfaces the date is the visual: no illustrations, a big condensed day numeral instead.
 
 **Key Characteristics:**
 - One 12-column grid with 24px gaps; chapters put the title in columns 1 to 3 and the content in 4 to 12.
@@ -260,7 +258,6 @@ Coated paper, ink, one overprint red, and a muted report blue reserved for prove
 - **Press Red** (red-ink): red for small text, where Signal Red would fall under 4.5:1. Next calendar date, drifted figures, hover on titles and links, guide section numbers, the active-filter count on the filter rail, "On now" and "Until" on ongoing rows.
 - **Red Wash** (red-wash): projected days in the year grid (filled days that fall after today).
 - **Red Tint** (red-soft): warning callouts (including the UNTESTED note on an unverified setup path), search-hit highlight, the row flash after an agent action.
-- **Red on Ink** (red-on-ink): the one red for text on an ink ground, where Press Red would vanish. Today only the "Resident" word in the phone calculator's ink summary bar.
 
 ### Secondary
 - **Report Blue** (blue): provenance only. F-number note marks, the verified square, the "Law" callout label, the "saved" status pill in the About source tables, and the language-access marker on the English-friendly tag.
@@ -268,7 +265,6 @@ Coated paper, ink, one overprint red, and a muted report blue reserved for prove
 - **Note Underline** (blue-line): the 2px underline under an inline fact figure in guide prose, marking it as a figure that opens its source.
 
 ### Tertiary
-- **Ledger Green** (green-ink): one job only, the calculator's "this saves you" effect line.
 
 ### Neutral
 - **Coated Paper** (paper): the page ground, masthead and dock.
@@ -297,10 +293,9 @@ Coated paper, ink, one overprint red, and a muted report blue reserved for prove
 
 ### Hierarchy
 - **Hero Figure** (800, clamp(96px, 10.5vw, 152px), 0.86, width 75%): the day-count input at the top of #/tax only. Tabular numerals. The home page's first question uses a smaller sibling input (80px, same width and baseline treatment).
-- **Big Number** (800, clamp(52px, 5.6vw, 76px), 0.95, width 78%): the calculator's estimated tax.
 - **Display** (700, clamp(38px, 4.7vw, 66px), 1.02, width 85%): page questions and guide titles; page heads use clamp(40px, 5.4vw, 72px) at line-height 1; the home headline clamp(40px, 4.2vw, 60px) at line-height 1, capped at 24ch. A page question that sits under a page title steps one size down (clamp(30px, 3.3vw, 46px)), as on #/tax.
 - **Count Figure** (800, 56px, 0.9, width 75%, tabular; 44px under 600px): the count beside a filtered list ("212 events"), Saved chapter counts, and the family of big condensed numerals: the agenda day numeral (64px, 44px on phones), topic counts (48px), event card dates (52px), the event detail date (120px, 88px on phones), the home question numerals (60px; 96px on the lead row), the weekend count in a question row (64px), and install step numerals (72px at width 72%, 48px on phones).
-- **Figure** (700, clamp(30px, 3.1vw, 44px), 1.05, width 85%): report figures in the three- and four-up bands. Status words in the calculator go to 44px at 800; the home question's status word runs 38px 800 at width 82%.
+- **Figure** (700, clamp(30px, 3.1vw, 44px), 1.05, width 85%): report figures in the three- and four-up bands. The home question's status word runs 38px 800 at width 82%.
 - **Headline** (700, 28px, 1.1, width 88%): chapter titles; guide section heads run 30px with a red numeral. Month headings and topic names run 30px at width 85%; the event title is clamp(30px, 3.8vw, 48px) at 88%; the search heading clamp(34px, 4.4vw, 58px) at 85%; the search summary sentence 24px at 88%. Home question titles run 32px at 88% (44px on the lead row, 25px / 30px on phones); install step titles 22px at 90%.
 - **Title** (650, 20px, 1.25, width 95%): guide list titles, calendar items (16.5px), event row and card titles (18px). Row times run 19px 700 at width 88%.
 - **Body** (400, 17px, 1.55; 16px under 600px): interface text. Guide prose runs 17.5px at 1.7, capped at 68ch.
@@ -325,7 +320,7 @@ The events page is a browse grid on the same 12 columns: the filter rail in colu
 
 Under 900px the rail becomes a closed details panel above the list, the aside goes static, and event detail gains a fixed cost-and-action bar above the dock. Under 600px the day heading turns into one inline line (numeral, weekday, slab) that sticks 58px below the top on a paper ground, and the About source tables stack into labelled blocks.
 
-Breakpoints: 1100px (tighter gutter and nav), 900px (stack everything, hide nav for the bottom dock, sticky calculator summary bar), 600px (phone sizes).
+Breakpoints: 1100px (tighter gutter and nav), 900px (stack everything, hide nav for the bottom dock), 600px (phone sizes).
 
 ## Elevation & Depth
 
@@ -457,4 +452,4 @@ A superscript blue F-number (its stable position in the facts catalogue, identic
 - **Don't** use text glyphs (arrows, plus and minus signs) as icons or disclosure marks.
 - **Don't** use blue for anything that is not provenance, verification or language access.
 - **Don't** add small uppercase lines above headings; uppercase labels name the figure, table or list directly beneath them.
-- **Don't** use green anywhere except the calculator's savings line.
+- **Don't** use green.

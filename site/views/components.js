@@ -1,4 +1,4 @@
-// 各頁共用的元件：活動卡片與清單列、指南列、fact 卡片、收藏鈕、試算比較。
+// 各頁共用的元件：活動卡片與清單列、指南列、fact 卡片、收藏鈕、稅額比較範例。
 //
 // 一目瞭然的規則：每張活動卡都用同一個順序回答同樣的問題 ——
 // 什麼時候（大號的日期數字＋時間）、在哪裡、要不要錢、聽得懂嗎。
@@ -243,7 +243,7 @@ export function factCard(fact, ctx) {
     verifyBadge(fact));
 }
 
-/** 指南裡的試算範例：同一支 estimate()，跟試算頁的數字永遠一致；用長條一眼看出差多少 */
+/** 指南裡的稅額比較範例：數字由 estimate() 從 facts 算出來，不寫死在文章裡；用長條一眼看出差多少 */
 export function calcBlock(spec, state) {
   const items = spec.compare || [{ label: spec.label || "Estimated tax", input: spec.input }];
   const results = items.map((item) => ({ item, r: estimate(item.input, resolveParams(state.content.tax, item.input.year)) }));
@@ -256,14 +256,9 @@ export function calcBlock(spec, state) {
       h("span", { class: "compare-label" }, item.label),
       single ? null : h("span", { class: "compare-bar", "aria-hidden": "true" }, h("span", { style: `width:${Math.max(3, (r.total / max) * 100)}%` })),
       h("span", { class: "compare-value" }, money(r.total), h("small", null, `${pct(r.effectiveRate, 1)} of income`))));
-  const q = new URLSearchParams();
-  const last = items[items.length - 1].input;
-  for (const [k, v] of Object.entries(last)) q.set(k, v === true ? "1" : String(v));
   const diff = results.length === 2 ? Math.abs(results[0].r.total - results[1].r.total) : 0;
   return h("figure", { class: "compare" },
     spec.title ? h("figcaption", { class: "compare-title" }, spec.title) : null,
     rows,
-    h("p", { class: "compare-foot" },
-      diff ? h("span", { class: "muted" }, `Difference: ${money(diff)} a year. `) : null,
-      h("a", { href: `#/tax/calculator?${q}` }, "Try it with your numbers", icon("arrow"))));
+    diff ? h("p", { class: "compare-foot" }, h("span", { class: "muted" }, `Difference: ${money(diff)} a year.`)) : null);
 }
