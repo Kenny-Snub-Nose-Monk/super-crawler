@@ -108,6 +108,12 @@ export function formatWhen(ev) {
   return { line, long, range, start: s, end: e };
 }
 
+/** 來源只給日期時我們補成台北時間 00:00 —— 這種活動沒有「幾點開始」，加進行事曆要當全天 */
+export function isDateOnly(iso) {
+  const p = dateParts(iso);
+  return Boolean(p) && p.time === null;
+}
+
 export function isOnline(ev) {
   return (ev.tags || []).includes("online");
 }

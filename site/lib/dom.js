@@ -95,6 +95,7 @@ const PATHS = {
   card: '<rect x="3" y="5.5" width="18" height="13"/><path d="M3 10h18M7 15h4"/>',
   compass: '<circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   cup: '<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5v2M11.5 3v2.5M14.5 3.5v2"/>',
+  pencil: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   home: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
   layers: '<path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.5 12 21l8.5-4.5"/>',

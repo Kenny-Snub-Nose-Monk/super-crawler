@@ -13,6 +13,7 @@ import {
 import { isSaved, toggleSaved } from "../lib/saved.js";
 import { factTitle, inline } from "../lib/guides.js";
 import { estimate, resolveParams } from "../lib/tax.js";
+import { factMark } from "./report.js";
 
 export const eventHref = (ev) => `#/event/${encodeURIComponent(ev.uid)}`;
 
@@ -156,9 +157,9 @@ export function agenda(events, { pageSize = 30, now } = {}) {
     for (const ev of events.slice(shown, shown + pageSize)) {
       const key = dayKey(ev);
       if (key !== lastKey) {
-        // 換月的地方加一條月份線，31 之後接 8 才不會看起來像倒退
+        // 每個月都有月份標題，第一個月也要：只在換月時才寫，前面那幾天就看不出是哪個月
         const month = /^\d{4}-\d{2}/.test(key) ? key.slice(0, 7) : null;
-        if (month && lastMonth && month !== lastMonth) {
+        if (month && month !== lastMonth) {
           const label = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", month: "long", year: "numeric" }).format(new Date(ev.starts_at));
           wrap.insertBefore(h("h3", { class: "month-head" }, label), btn);
         }
@@ -235,9 +236,8 @@ export function verifyBadge(fact) {
 
 export function factCard(fact, ctx) {
   if (!fact) return null;
-  const i = ctx && ctx.facts ? Object.keys(ctx.facts).indexOf(fact.id) : -1;
   return h("div", { class: "fact-card" },
-    h("div", { class: "v" }, fact.display, i >= 0 ? h("span", { class: "fact-no" }, `F${i + 1}`) : null),
+    h("div", { class: "v" }, fact.display, ctx && ctx.facts ? factMark(fact.id, ctx) : null),
     h("div", { class: "l" }, fact.label),
     fact.note ? h("div", { class: "note" }, inline(fact.note, ctx)) : null,
     verifyBadge(fact));

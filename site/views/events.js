@@ -6,7 +6,7 @@
 
 import { h, dateInput } from "../lib/dom.js";
 import { queryEvents, normalizeParams } from "../query.js";
-import { windows } from "../lib/time.js";
+import { windows, taipeiParts } from "../lib/time.js";
 import { TYPE_META, isNew, NEW_LABEL, shortDate } from "../lib/format.js";
 import { agenda, emptyState } from "./components.js";
 
@@ -17,12 +17,24 @@ const WHEN = [["", "Any time"], ["today", "Today"], ["tomorrow", "Tomorrow"], ["
 const day = (iso) => (iso || "").slice(0, 10);
 const TEXT = ["keyword", "start_after", "start_before", "city"];
 
+/** 關鍵字只留文字、數字，以及名稱裡會用到的 & + # ' . -（R&B、C++、Da'an）；% * ( ) 這些拿掉 */
+export function cleanKeyword(text) {
+  return String(text || "").replace(/[^\p{L}\p{M}\p{N}\s&+#'’.:-]/gu, " ").replace(/\s+/g, " ").trim().replace(/^[^\p{L}\p{N}]+$/u, "");
+}
+
+/** 起日晚於迄日：對調，不要顯示 0 筆 */
+export function orderDates(raw) {
+  const a = day(raw.start_after), b = day(raw.start_before);
+  return a && b && a > b ? { ...raw, start_after: raw.start_before, start_before: raw.start_after } : raw;
+}
+
 /** 網址參數 → 查詢條件。english / new 是網站這一層的條件，不是共用查詢語意的一部分。 */
 export function paramsFromUrl(sp) {
   const raw = { types: (sp.get("types") || "").split(",").filter(Boolean) };
   for (const k of TEXT) raw[k] = sp.get(k) || "";
   for (const k of ["free_only", "signup_open", "exclude_online"]) raw[k] = sp.get(k) === "1";
-  const params = normalizeParams(raw);
+  raw.keyword = cleanKeyword(raw.keyword);
+  const params = normalizeParams(orderDates(raw));
   return { params, english: sp.get("english") === "1", fresh: sp.get("new") === "1", sort: sp.get("sort") || "soonest" };
 }
 
@@ -45,8 +57,11 @@ export function render({ params: sp, state, fromAgent }) {
 
   const field = (name, label, el) => h("label", { class: "field" }, h("span", null, label), el);
   const kw = h("input", { type: "search", name: "keyword", value: q.params.keyword || "", placeholder: "e.g. jazz, market, climbing" });
-  const after = dateInput({ name: "start_after", value: (q.params.start_after || "").slice(0, 10) });
-  const before = dateInput({ name: "start_before", value: (q.params.start_before || "").slice(0, 10) });
+  const kwNote = h("p", { class: "hint-text", role: "status", hidden: true }, "Symbols such as % * ( ) are ignored. Use letters or numbers.");
+  // 過去的日子不能選：清單裡只有還沒結束的活動
+  const today = taipeiParts().ymd;
+  const after = dateInput({ min: today, name: "start_after", value: (q.params.start_after || "").slice(0, 10) });
+  const before = dateInput({ min: today, name: "start_before", value: (q.params.start_before || "").slice(0, 10) });
   const w = windows();
   const curAfter = day(q.params.start_after), curBefore = day(q.params.start_before);
   const initialWhen = !curAfter && !curBefore ? ""
@@ -55,6 +70,11 @@ export function render({ params: sp, state, fromAgent }) {
   when.value = initialWhen;
   const range = h("div", { class: "wide date-range" }, field("start_after", "From", after), field("start_before", "To", before));
   range.hidden = initialWhen !== "custom";
+  // 查詢當下就會對調（orderDates）；欄位等離開時才對調，不然年份打到一半數字會跳走
+  range.addEventListener("focusout", (e) => {
+    if (range.contains(e.relatedTarget) || !after.value || !before.value || after.value <= before.value) return;
+    [after.value, before.value] = [before.value, after.value];
+  });
   // 用 input 事件：比表單冒泡上來的 input 監聽先跑，重算時日期已經換好
   when.addEventListener("input", () => {
     const k = when.value;
@@ -91,7 +111,7 @@ export function render({ params: sp, state, fromAgent }) {
   const reset = h("button", { type: "button", class: "linkish" }, "Clear filters");
 
   const form = h("form", { class: "filter-rail", autocomplete: "off" },
-    field("keyword", "Keyword", kw), h("label", { class: "field" }, h("span", null, "When"), when),
+    field("keyword", "Keyword", kw), kwNote, h("label", { class: "field" }, h("span", null, "When"), when),
     range,
     city,
     h("fieldset", { class: "check-list" },
@@ -114,7 +134,9 @@ export function render({ params: sp, state, fromAgent }) {
     const raw = { types: fd.getAll("types") };
     for (const k of TEXT) raw[k] = fd.get(k) || "";
     for (const k of ["free_only", "signup_open", "exclude_online"]) raw[k] = fd.get(k) === "on";
-    return { params: normalizeParams(raw), english: fd.get("english") === "on", fresh: fd.get("new") === "on", sort: sort.value };
+    raw.keyword = cleanKeyword(raw.keyword);
+    kwNote.hidden = !kw.value.trim() || raw.keyword.toLowerCase() === kw.value.replace(/\s+/g, " ").trim().toLowerCase();
+    return { params: normalizeParams(orderDates(raw)), english: fd.get("english") === "on", fresh: fd.get("new") === "on", sort: sort.value };
   };
 
   const paint = (cur, { sync = true } = {}) => {

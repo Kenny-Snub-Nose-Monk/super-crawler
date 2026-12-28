@@ -6,7 +6,7 @@ import { h, icon } from "../lib/dom.js";
 import { queryEvents } from "../query.js";
 import { windows } from "../lib/time.js";
 import { isEnglishFriendly, isOnline, formatPrice } from "../lib/format.js";
-import { statusFor, residencyContext } from "./residency.js";
+import { statusFor, residencyContext, daysField, daysFromParam } from "./residency.js";
 import { TOOLS } from "./about.js";
 import { factMark, chapter, figure } from "./report.js";
 
@@ -184,20 +184,11 @@ export function render({ state, params }) {
   const tax = state.content.tax;
 
   // --- 第一題：居住者 ---
-  const fromUrl = params.get("days");
-  const start = fromUrl !== null && fromUrl !== "" ? Math.max(0, Number(fromUrl) || 0) : elapsed;
-  const input = h("input", {
-    id: "q-days", class: "q-days-input", type: "number", inputmode: "numeric", min: "0", max: String(rc.total), value: String(start),
-  });
-  const sizer = h("span", { class: "q-days-input q-sizer", "aria-hidden": "true" });
+  const start = daysFromParam(params.get("days"), rc.total) ?? elapsed;
   const status = h("div", { class: "q-status", "aria-live": "polite" });
   const yearLink = h("a", { class: "q-link" });
-  const paint = (days, { sync = true } = {}) => {
-    const d = Math.max(0, Math.min(rc.total, Math.floor(Number(days) || 0)));
+  const paint = (d, { sync = true } = {}) => {
     const s = statusFor(d, rc);
-    // 欄寬跟著數字的實際寬度走（同字型的影子量），單位才會緊貼在數字後面
-    sizer.textContent = String(input.value || d);
-    if (sizer.offsetWidth) input.style.width = `${sizer.offsetWidth + 6}px`;
     status.replaceChildren(
       h("p", { class: `q-word${s.tone ? ` ${s.tone}` : ""}` }, s.word, factMark("residency_days", state)),
       h("p", { class: "q-note" }, s.text));
@@ -205,7 +196,8 @@ export function render({ state, params }) {
     yearLink.replaceChildren("See your year day by day, and what's due", icon("arrow"));
     if (sync) window.site.navigate("/", { days: d }, { replace: true, render: false });
   };
-  input.addEventListener("input", () => paint(input.value));
+  const field = daysField({ id: "q-days", prefix: "q-days", value: start, year, total: rc.total,
+    unit: (d) => `${d === 1 ? "day" : "days"} in ${year}`, onDays: paint });
   paint(start, { sync: false });
 
   // --- 第二題：這個週末 ---
@@ -236,7 +228,7 @@ export function render({ state, params }) {
   const questions = h("section", { class: "wrap" }, h("ol", { class: "q-list" },
     q(1, "lead", h("label", { for: "q-days" }, `Am I a tax resident in ${year}?`), "183 days in one tax year decides almost everything. Enter your days so far.",
       h("div", null,
-        h("div", { class: "q-days" }, input, h("span", { class: "q-unit" }, `days in ${year}`), sizer),
+        field.node,
         status, yearLink)),
     q(2, null, "What's on this weekend?", "Collected every Thursday from seven public sources, in English where possible.",
       h("div", null,
@@ -266,7 +258,7 @@ export function render({ state, params }) {
     { aside: h("p", { class: "chapter-note" }, "Numbers from the last weekly crawl.") });
 
   const after = () => {
-    paint(input.value, { sync: false });
+    field.fit();
     if (params.get("s") === "connect") document.getElementById("connect")?.scrollIntoView({ block: "start" });
   };
   return { title: null, node: h("div", { class: "home" }, head, questions, what, connectSection()), after, keepScroll: params.get("s") === "connect" };

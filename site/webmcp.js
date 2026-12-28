@@ -8,7 +8,7 @@
 // 未知 ≠ 否：活動欄位沒有值時寫成 "unknown"，不要讓助理把 null 讀成「沒有」或「免費」。
 
 import { normalizeParams, findEvent } from "./query.js";
-import { runQuery } from "./views/events.js";
+import { runQuery, cleanKeyword, orderDates } from "./views/events.js";
 import { parseQuery, searchGuides } from "./lib/search.js";
 import { guideToText, plain } from "./lib/guides.js";
 import { estimate, residency, countDays, resolveParams, latestArrivalForResidency } from "./lib/tax.js";
@@ -147,7 +147,7 @@ async function register() {
     async execute(args = {}) {
       const { limit = DEFAULT_LIMIT, english_friendly = false, new_this_week = false, ...raw } = args;
       const n = Math.min(Math.max(1, Math.trunc(limit) || DEFAULT_LIMIT), MAX_LIMIT);
-      const params = normalizeParams(raw);
+      const params = normalizeParams(orderDates({ ...raw, keyword: cleanKeyword(raw.keyword) }));
       const rows = runQuery(state.events, { params, english: english_friendly, fresh: new_this_week, sort: "soonest" });
       const url = { ...params, english: english_friendly, new: new_this_week };
       // 只有「台北時間整天」的邊界才能縮成 YYYY-MM-DD；週六 18:00 或 UTC 時間要原樣帶，

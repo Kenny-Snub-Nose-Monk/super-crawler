@@ -8,6 +8,7 @@
 // 跑法： node tests/test_tax_js.mjs
 import { readFileSync, existsSync } from "node:fs";
 import { residency, countDays, progressive, estimate, resolveParams, latestArrivalForResidency } from "../site/lib/tax.js";
+import { readDays, daysFromParam } from "../site/views/residency.js";
 
 const path = new URL("../site/data/content.json", import.meta.url);
 if (!existsSync(path)) {
@@ -133,6 +134,13 @@ console.log("\n11. 有填但沒有改變稅額的欄位要說出原因");
 console.log("\n12. 不合理的輸入（UX 評測 3.1：400 天照算、負數年薪默默當沒填）");
 check("400 天 → 以 365 天計，不是「400 days in 2026」", residency(400, P26).days === 365, residency(400, P26).days);
 check("999 天也一樣", estimate({ days: 999, salary: 1200000 }, P26).residency.days === 365);
+
+console.log("\n13. 天數欄只收 0 到那一年天數的整數（QA #23）");
+for (const ok of ["0", "183", "365", " 90 ", "１８３"]) check(`「${ok}」可以`, readDays(ok, 2026, 365).days === Number(ok.normalize("NFKC")));
+for (const bad of ["12.5", "-3", "366", "400", "1e2", "abc"]) check(`「${bad}」擋下來並說明`, Boolean(readDays(bad, 2026, 365).error) && readDays(bad, 2026, 365).days === undefined);
+check("閏年 366 可以", readDays("366", 2028, 366).days === 366);
+check("空白不是錯誤，也不是 0", Object.keys(readDays("", 2026, 365)).length === 0);
+check("網址：400 → 365、-5 → 0、12.7 → 12、abc → 沒給", daysFromParam("400", 365) === 365 && daysFromParam("-5", 365) === 0 && daysFromParam("12.7", 365) === 12 && daysFromParam("abc", 365) === null && daysFromParam(null, 365) === null);
 
 console.log(failures.length ? `\n${failures.length} 個失敗` : "\n全部通過");
 process.exit(failures.length ? 1 : 0);
