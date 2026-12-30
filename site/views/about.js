@@ -21,7 +21,6 @@ export const TOOLS = [
   ["search_guides", "Search the tax and life guides; answers come with the official sources behind them."],
   ["get_guide", "Read a whole guide (or one section) as plain text."],
   ["check_tax_residency", "Days in Taiwan, or a list of trips, turned into resident or not, with the counting rule applied."],
-  ["estimate_tax", "Run the calculator — residency first, then the tax — and open it with your inputs."],
   ["get_tax_calendar", "What's due next: filing, refunds, announcements."],
   ["get_tax_facts", "The figures themselves (rates, thresholds, amounts) with their verification status and the original quotes."],
 ];
@@ -105,6 +104,6 @@ export function render({ state }) {
           h("thead", null, h("tr", null, h("th", null, "Tool"), h("th", null, "What it does"))),
           h("tbody", null, TOOLS.map(([n, d]) => h("tr", null, h("td", null, h("code", null, n)), h("td", null, d)))))))),
       chapter("Not tax advice", h("div", null,
-        h("p", { class: "body-text" }, "The guides and calculator explain general rules for foreign professionals. Your situation may differ — confirm with the National Taxation Bureau, or a licensed accountant, before you file.")))),
+        h("p", { class: "body-text" }, "The guides explain general rules for foreign professionals. Your situation may differ — confirm with the National Taxation Bureau, or a licensed accountant, before you file.")))),
   };
 }

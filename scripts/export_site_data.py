@@ -2,9 +2,9 @@
 """把資料匯出成網站讀的兩個檔案：
 
     site/data/events.json    活動表（整張帶過去，過期的也帶，查詢時預設隱藏）
-    site/data/content.json   指南、稅務 facts（含核對狀態）、試算參數、行事曆、來源索引
+    site/data/content.json   指南、稅務 facts（含核對狀態）、稅額範例參數、行事曆、來源索引
 
-網站是純靜態頁，查詢與試算都在瀏覽器裡做（site/query.js、site/lib/tax.js），
+網站是純靜態頁，查詢與居住者判斷都在瀏覽器裡做（site/query.js、site/lib/tax.js），
 所以這裡不計算稅 —— 只做三件事：
 
   1. 活動狀態以「匯出當下」重算一次，標題整句英文或有英文標題的補上 lang:en；

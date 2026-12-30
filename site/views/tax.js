@@ -1,4 +1,4 @@
-// 稅務首頁：從哪裡開始讀、試算、行事曆、今年的關鍵數字、說明會、聯絡窗口、來源新鮮度。
+// 稅務首頁：在台天數、從哪裡開始讀、行事曆、今年的關鍵數字、說明會、聯絡窗口、來源新鮮度。
 
 import { h, icon } from "../lib/dom.js";
 import { taipeiParts, daysBetween } from "../lib/time.js";
@@ -68,7 +68,7 @@ export function render({ state, params }) {
 
   const reading = chapter("Guides",
     h("ol", { class: "guide-list" }, taxGuides.map((g, i) => guideRow(g, i + 1, { start: g === start }))),
-    { aside: h("p", { class: "chapter-note desktop-only" }, "On a computer, connect Claude Code or Claude Desktop (see the home page) and ask. Claude answers from the same guides, figures and calculator, and shows where each answer comes from.") });
+    { aside: h("p", { class: "chapter-note desktop-only" }, "On a computer, connect Claude Code or Claude Desktop (see the home page) and ask. Claude answers from the same guides and figures, and shows where each answer comes from.") });
 
   const calendar = chapter("Tax calendar",
     h("div", { class: "split" },

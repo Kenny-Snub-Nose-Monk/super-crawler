@@ -6,6 +6,7 @@ import {
   formatWhen, formatWhere, formatPrice, placeName, areaName, languages, isOnline,
   typeMeta, sourceLabel, shortDate, isEnglishFriendly, safeUrl, dateParts,
 } from "../lib/format.js";
+import { icsFor, calendarLinks } from "../lib/calendar.js";
 import { topicOfType } from "../lib/topics.js";
 import { saveButton, eventCard, tags, notFound, displayTitle } from "./components.js";
 import { chapter } from "./report.js";
@@ -27,20 +28,6 @@ export function similarEvents(ev, events, limit = 4) {
     .filter((e) => e.uid !== ev.uid && e.status === "upcoming" && norm(e.title) !== norm(ev.title))
     .map((e, i) => ({ e, s: (e.district && e.district === ev.district ? 1 : 0) + (isEnglishFriendly(e) ? 0.5 : 0) - i * 0.01 }))
     .sort((a, b) => b.s - a.s).slice(0, limit).map((x) => x.e);
-}
-
-function icsFor(ev) {
-  const stamp = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-  const esc = (s) => String(s || "").replace(/[\\,;]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
-  const end = ev.ends_at && ev.ends_at > ev.starts_at ? ev.ends_at : new Date(Date.parse(ev.starts_at) + 2 * 3600000).toISOString();
-  return [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ma//Taipei events//EN", "BEGIN:VEVENT",
-    `UID:${ev.uid}@ma`, `DTSTAMP:${stamp(new Date().toISOString())}`,
-    `DTSTART:${stamp(ev.starts_at)}`, `DTEND:${stamp(end)}`,
-    `SUMMARY:${esc(ev.title)}`, `LOCATION:${esc(formatWhere(ev))}`, `URL:${safeUrl(ev.source_url) || ""}`,
-    `DESCRIPTION:${esc((ev.description || "").slice(0, 400))}\\n\\n${esc(safeUrl(ev.source_url) || "")}`,
-    "END:VEVENT", "END:VCALENDAR",
-  ].join("\r\n");
 }
 
 export function render({ args, state, fromAgent }) {
@@ -111,15 +98,21 @@ export function render({ args, state, fromAgent }) {
     h("h2", { class: "sub-h" }, "Other dates in this series"),
     h("ul", { class: "sessions" }, sessions.map((s) => h("li", null, h("a", { href: `#/event/${encodeURIComponent(s.uid)}` }, formatWhen(s).line))))) : null;
 
-  const icsBtn = ev.starts_at ? h("button", { type: "button", class: "btn ghost block", style: "margin-top:10px" }, icon("calendar"), "Add to calendar") : null;
-  if (icsBtn) {
-    icsBtn.addEventListener("click", () => {
-      const blob = new Blob([icsFor(ev)], { type: "text/calendar" });
-      const a = h("a", { href: URL.createObjectURL(blob), download: `${ev.uid.replace(/[^\w-]+/g, "-")}.ics` });
-      document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    });
-  }
+  // 桌機：直接開 Google／Outlook 的新增活動頁，不用先下載檔案；手機開 .ics 會直接跳出系統行事曆
+  const download = () => {
+    const blob = new Blob([icsFor(ev)], { type: "text/calendar" });
+    const a = h("a", { href: URL.createObjectURL(blob), download: `${ev.uid.replace(/[^\w-]+/g, "-")}.ics` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const calendar = ev.starts_at ? [
+    h("button", { type: "button", class: "btn ghost block cal-phone", onclick: download }, icon("calendar"), "Add to calendar"),
+    h("details", { class: "cal-menu" },
+      h("summary", { class: "btn ghost block" }, icon("calendar"), "Add to calendar"),
+      h("ul", null,
+        calendarLinks(ev).map(([label, href]) => h("li", null, h("a", { href, target: "_blank", rel: "noopener" }, label, icon("external")))),
+        h("li", null, h("button", { type: "button", onclick: download }, "Apple Calendar or other app (.ics file)")))),
+  ] : null;
   const link = safeUrl(ev.source_url);
   const cta = link
     ? h("a", { class: "btn block", href: link, target: "_blank", rel: "noopener" }, `View on ${sourceName}`, icon("external"))
@@ -129,7 +122,7 @@ export function render({ args, state, fromAgent }) {
     h("p", { class: "fig-l" }, "Cost"),
     h("p", { class: "price" }, price.text),
     h("p", { class: "muted" }, price.known ? `As listed on ${sourceName}.` : "The listing doesn't say. Check before you go."),
-    cta, icsBtn,
+    cta, calendar,
     h("p", { class: "muted", style: "margin:16px 0 0;font-size:13.5px" }, "Booking and payment happen on the organiser's site. Ma never takes a fee.")));
 
   // 同一場重複刊登（標題前段一樣、同一天）只留一筆，照日期排

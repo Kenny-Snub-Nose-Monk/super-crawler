@@ -1,4 +1,4 @@
-// 外籍人士稅務試算（site/lib/tax.js）的測試。
+// 居住者天數與指南稅額範例（site/lib/tax.js）的測試。
 //
 // 數字來自匯出的 site/data/content.json —— 也就是網站實際用的那一份，
 // 所以先跑 python3 scripts/export_site_data.py。
@@ -7,8 +7,8 @@
 //
 // 跑法： node tests/test_tax_js.mjs
 import { readFileSync, existsSync } from "node:fs";
-import { residency, countDays, progressive, estimate, resolveParams, latestArrivalForResidency, residencyOutlook } from "../site/lib/tax.js";
-import { inputFromParams, paramsFromInput } from "../site/views/calculator.js";
+import { residency, countDays, progressive, estimate, resolveParams, latestArrivalForResidency } from "../site/lib/tax.js";
+import { readDays, daysFromParam } from "../site/views/residency.js";
 
 const path = new URL("../site/data/content.json", import.meta.url);
 if (!existsSync(path)) {
@@ -117,29 +117,7 @@ check("沒有薪資、只有海外所得 → 稅率是有限的數字", Number.i
 r = estimate({ days: 365, salary: 0 }, P26);
 check("完全沒有收入 → 稅 0、稅率 0", r.total === 0 && r.effectiveRate === 0, `${r.total} ${r.effectiveRate}`);
 
-console.log("\n11. 試算頁 ↔ 網址 ↔ WebMCP：同一組輸入算出同一個答案");
-const roundtrip = (input) => {
-  const q = paramsFromInput(input);
-  const sp = new URLSearchParams(Object.entries(q).map(([k, v]) => [k, v === true ? "1" : String(v)]));
-  return inputFromParams(sp, content.tax);
-};
-for (const input of [
-  { year: 2026, days: 365, salary: 3000000 },
-  { year: 2026, days: 120, salary: 0, foreignPay: 2000000 },
-  { year: 2026, days: 0, salary: 0 },
-  { year: 2025, days: 200, salary: 2400000, rent: 360000, married: true, dependents: 2, minors: 1 },
-  { year: 2026, days: 365, salary: 8200000, specialTalent: true, overseasIncome: 0 },
-]) {
-  const back = roundtrip(input);
-  const a = estimate(input, resolveParams(content.tax, input.year));
-  const b = estimate(back, resolveParams(content.tax, back.year));
-  check(`${JSON.stringify(input)}`, a.total === b.total && a.residency.days === b.residency.days, `${a.total} vs ${b.total} / ${a.residency.days} vs ${b.residency.days}`);
-}
-check("明確給的 0 天、0 元留在網址裡（不會被頁面換成 365 天、年薪 300 萬）",
-  (() => { const q = paramsFromInput({ year: 2026, days: 0, salary: 0 }); return q.days === "0" && q.salary === "0"; })());
-check("沒給的欄位不出現在網址", !("rent" in paramsFromInput({ year: 2026, days: 365, salary: 1 })));
-
-console.log("\n有填但沒有改變稅額的欄位要說出原因（試算頁顯示在欄位下面，不然看起來像算錯）");
+console.log("\n11. 有填但沒有改變稅額的欄位要說出原因");
 {
   const fx = (i) => estimate({ year: 2026, days: 365, salary: 4200000, ...i }, P26);
   check("稅率 20% 以上：租金不能扣，總額不變", fx({ rent: 240000 }).total === fx({}).total && /20%/.test(fx({ rent: 240000 }).effects.rent || ""));
@@ -156,26 +134,13 @@ console.log("\n有填但沒有改變稅額的欄位要說出原因（試算頁�
 console.log("\n12. 不合理的輸入（UX 評測 3.1：400 天照算、負數年薪默默當沒填）");
 check("400 天 → 以 365 天計，不是「400 days in 2026」", residency(400, P26).days === 365, residency(400, P26).days);
 check("999 天也一樣", estimate({ days: 999, salary: 1200000 }, P26).residency.days === 365);
-{
-  const sp = new URLSearchParams("year=2026&days=400&salary=-500000&rent=-1");
-  const i = inputFromParams(sp, content.tax);
-  check("網址的天數超過一年 → 365", i.days === 365, i.days);
-  check("網址的負數 → 0", i.salary === 0 && i.rent === 0, `${i.salary} ${i.rent}`);
-}
 
-console.log("\n13. 還能不能成為居住者（UX 評測 3.1：10 月底還建議「7/1 前抵達」）");
-{
-  const o = (days, year, today, opt) => residencyOutlook(days, year, today, P26, opt);
-  check("10/30、50 天：今年已不可能", o(50, 2026, "2026-10-30").kind === "too_late");
-  check("10/30、50 天：剩 62 天", o(50, 2026, "2026-10-30").free === 62, o(50, 2026, "2026-10-30").free);
-  check("10/30、150 天：還差 33 天，12/2 滿", (() => { const r = o(150, 2026, "2026-10-30"); return r.kind === "reachable" && r.by === "2026-12-02"; })());
-  check("2/1、0 天：還來得及", o(0, 2026, "2026-02-01").kind === "reachable");
-  check("還沒開始的年度：最晚 7/1 抵達", (() => { const r = o(0, 2027, "2026-10-30"); return r.kind === "arrive_by" && r.by === "2027-07-01"; })());
-  check("過完的年度：身分定了", o(100, 2025, "2026-10-30").kind === "past");
-  check("居住者：不用建議", o(200, 2026, "2026-10-30").kind === "resident");
-  // 行程模式：還在台灣的人，年底前的天數已經算進去了，不能再算一次
-  check("行程模式 9/1 起一直在：推到年底 121 天、已經沒有空檔 → 不可能", o(121, 2026, "2026-10-30", { ahead: 62 }).kind === "too_late");
-}
+console.log("\n13. 天數欄只收 0 到那一年天數的整數（QA #23）");
+for (const ok of ["0", "183", "365", " 90 ", "１８３"]) check(`「${ok}」可以`, readDays(ok, 2026, 365).days === Number(ok.normalize("NFKC")));
+for (const bad of ["12.5", "-3", "366", "400", "1e2", "abc"]) check(`「${bad}」擋下來並說明`, Boolean(readDays(bad, 2026, 365).error) && readDays(bad, 2026, 365).days === undefined);
+check("閏年 366 可以", readDays("366", 2028, 366).days === 366);
+check("空白不是錯誤，也不是 0", Object.keys(readDays("", 2026, 365)).length === 0);
+check("網址：400 → 365、-5 → 0、12.7 → 12、abc → 沒給", daysFromParam("400", 365) === 365 && daysFromParam("-5", 365) === 0 && daysFromParam("12.7", 365) === 12 && daysFromParam("abc", 365) === null && daysFromParam(null, 365) === null);
 
 console.log(failures.length ? `\n${failures.length} 個失敗` : "\n全部通過");
 process.exit(failures.length ? 1 : 0);

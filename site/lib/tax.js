@@ -1,4 +1,4 @@
-// 外籍人士的綜所稅試算 —— 先判斷居住者身分，再算稅。
+// 居住者身分與在台天數，以及指南裡稅額比較範例的算法。
 //
 // 財政部的官方試算不會先幫你判斷居住者／非居住者，這是外國人最常卡住的一步。
 // 這裡把順序反過來：天數 → 身分 → 該身分的算法。
@@ -7,7 +7,8 @@
 // content/tax/facts.yaml，由匯出腳本換成 params 傳進來；每一行計算結果都帶著
 // 它用到的 fact id，畫面上才標得出「出自哪一份官方文件」。
 //
-// 網頁的試算頁、WebMCP 的 estimate_tax 工具、tests/test_tax_js.mjs 都呼叫這裡。
+// 使用者自己填數字的試算頁已經拿掉（2026-12-28）。estimate() 只剩指南的比較範例
+// （views/components.js 的 calcBlock、WebMCP 的 get_guide）在用。
 
 import { addDays, daysBetween } from "./time.js";
 
@@ -70,7 +71,7 @@ const n0 = (x) => Math.max(0, Number(x) || 0);
 const int0 = (x) => Math.max(0, Math.floor(Number(x) || 0));
 
 /**
- * 主試算。input 欄位（都可省略）：
+ * 算一個範例的稅額。input 欄位（都可省略）：
  *   days            這個課稅年度在台天數
  *   salary          台灣雇主給的年薪（含獎金）
  *   months          那份年薪涵蓋幾個月（非居住者 6% / 18% 的判斷用月平均），預設 12
@@ -122,7 +123,7 @@ export function estimate(input, P) {
     if (n0(input.otherIncome)) notes.push("Other Taiwan income (interest, dividends, rent) is withheld at its own rate — 20% for most kinds, 21% for dividends — and isn't included above.");
     if (res.toResident > 0 && res.toResident <= 60) notes.push(`You are ${res.toResident} days short of residency. Residents are taxed at progressive rates instead — usually less than a flat 18% for professional salaries.`);
     notes.push("Short assignment and your country has a tax treaty with Taiwan? The salary may be exempt — NTB Taipei has a self-assessment form.");
-    // 第 4 步的欄位對非居住者都沒有作用 —— 畫面要說出原因，不然看起來像算錯
+    // 這些欄位對非居住者都沒有作用
     const residentsOnly = `Only applies to tax residents (183+ days in Taiwan). You have ${res.days}.`;
     const effects = { rent: residentsOnly, overseasIncome: residentsOnly, specialTalent: residentsOnly, leavingForGood: residentsOnly };
     return {
@@ -225,7 +226,7 @@ export function estimate(input, P) {
   if (P.basic_living.provisional) notes.push(`Uses the ${P.year - 1} basic living expense until the ${P.year} amount is announced (usually late November).`);
   notes.push("If your employer withheld 18% before you reached 183 days, the difference comes back as a refund after you file.");
 
-  // 有填、但沒有改變稅額的欄位：為什麼沒有作用（試算頁顯示在欄位下面）
+  // 有填、但沒有改變稅額的欄位：為什麼沒有作用
   const effects = {};
   if (talent && grossSalary <= P.talent_threshold.value) {
     effects.specialTalent = `Only salary above NT$${fmt(P.talent_threshold.value)} gets the incentive.`;
@@ -277,31 +278,9 @@ export function resolveParams(taxData, year) {
   return { year: y, ...taxData.params.shared, ...years[y] };
 }
 
-/** 抵達日（之後一直待著）能不能在年底前住滿 183 天 —— 指南與試算的提示用 */
+/** 抵達日（之後一直待著）能不能在年底前住滿 183 天 —— WebMCP 的 check_tax_residency 用 */
 export function latestArrivalForResidency(year, P) {
   const need = P.residency_days.value;
   // 計入 (arrive, 12/31]，所以要 12/31 − arrive ≥ need
   return addDays(`${year}-12-31`, -need);
-}
-
-/**
- * 還不是居住者的話，今年還有沒有機會 —— 試算的提示用。不能只給「最晚 7/1 抵達」：
- * 10 月底才打開試算的人看到一個已經過去的日期，會以為自己還有救。
- *   past       年度已經過完，身分定了
- *   arrive_by  年度還沒開始：最晚哪天抵達、之後一直待著就夠
- *   reachable  今年：剩下的日子還夠，by 是從今天起天天都在、哪天會滿
- *   too_late   今年：剩下的日子全待著也不夠
- * ahead 是「今天之後已經算進 days 的天數」（行程模式推估到年底的那段），那些日子不能再算一次。
- */
-export function residencyOutlook(days, year, todayYmd, P, { ahead = 0 } = {}) {
-  const res = residency(days, P);
-  const need = res.toResident;
-  if (res.resident) return { kind: "resident", need: 0 };
-  const thisYear = Number(todayYmd.slice(0, 4));
-  if (year < thisYear) return { kind: "past", need };
-  if (year > thisYear) return { kind: "arrive_by", need, by: latestArrivalForResidency(year, P) };
-  // 計入 (today, 12/31]：今天已經在 days 裡了
-  const free = Math.max(0, daysBetween(todayYmd, `${year}-12-31`) - ahead);
-  if (need <= free) return { kind: "reachable", need, free, by: addDays(todayYmd, need) };
-  return { kind: "too_late", need, free };
 }

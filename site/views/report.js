@@ -26,9 +26,9 @@ export function daysInYear(year) {
 /**
  * 一年一格一天：12 列（月）× 31 欄。update(days) 依序填滿前 N 格，
  * 第 183 格框起來（居住者的線），今天之後的格子是「推估到年底」的淺色。
- * 格子按順序填，不代表哪幾天 —— 實際日期要在試算頁用入出境紀錄算。
+ * 格子按順序填，不代表哪幾天。
  */
-export function yearGrid({ year, todayYmd, line = 183, compact = false }) {
+export function yearGrid({ year, todayYmd, line = 183 }) {
   const lengths = monthLengths(year);
   const total = lengths.reduce((a, b) => a + b, 0);
   const today = todayYmd && todayYmd.startsWith(String(year)) ? dayOfYear(todayYmd) : todayYmd && todayYmd > `${year}` ? total : 0;
@@ -48,7 +48,7 @@ export function yearGrid({ year, todayYmd, line = 183, compact = false }) {
   const count = h("span", { class: "yg-count" });
   const lineDate = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "numeric", month: "short" }).format(new Date(Date.UTC(year, 0, line)));
   const lineKey = h("span", { class: "yg-linekey" });
-  const el = h("figure", { class: `year-grid${compact ? " compact" : ""}`, role: "img" },
+  const el = h("figure", { class: "year-grid", role: "img" },
     h("figcaption", { class: "yg-head" }, h("span", null, `${year}, one cell per day`), count),
     h("div", { class: "yg-rows" }, rows),
     h("p", { class: "yg-key" },
@@ -130,7 +130,7 @@ export function showFact(fid, anchor, state) {
 }
 
 // 一個全域的監聽就好：點小卡以外、也不是點另一個數字時關掉。
-// node 測試會 import 試算頁（進而 import 這支），那裡沒有 document
+// node 測試會 import 活動頁（進而 import 這支），那裡沒有 document
 if (typeof document !== "undefined") {
   document.addEventListener("click", (e) => {
     if (popover && !popover.contains(e.target) && !e.target.closest("[data-fact]")) closePopover();

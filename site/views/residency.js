@@ -24,6 +24,65 @@ export function statusFor(days, { year, todayYmd, P, total }) {
   return { word: "Non-resident", tone: null, text: `Fewer than ${line} days are possible in ${year} now. Your Taiwan salary is taxed by flat withholding.` };
 }
 
+/** 網址帶來的天數：可以被手改，所以只留 0 到那一年天數之間的整數；看不懂就當沒給 */
+export function daysFromParam(value, total) {
+  const n = Math.floor(Number(value));
+  return value == null || value === "" || !Number.isFinite(n) ? null : Math.min(total, Math.max(0, n));
+}
+
+/** 打進欄位的字 → { days } 或 { error }；空白是「還沒填」，兩個都沒有 */
+export function readDays(text, year, total) {
+  const t = String(text).normalize("NFKC").trim();   // 中文輸入法的全形數字也收
+  if (t === "") return {};
+  if (!/^\d+$/.test(t)) return { error: `Use a whole number from 0 to ${total}.` };
+  return Number(t) > total ? { error: `${year} has ${total} days. Enter ${total} or fewer.` } : { days: Number(t) };
+}
+
+/**
+ * 大號的天數欄。跟旁邊的統計數字長得太像會看不出能改，所以有外框、有「Edit」。
+ * 小數點、負號打不進去；超過一年的天數只顯示錯誤，結果停在上一個合理的值。
+ */
+export function daysField({ id, prefix, value, year, total, unit, onDays }) {
+  let last = value;
+  const input = h("input", {
+    id, class: `${prefix}-input`, type: "text", inputmode: "numeric", maxlength: "3", autocomplete: "off",
+    value: String(value), "aria-describedby": `${id}-error`,
+  });
+  const sizer = h("span", { class: `${prefix}-input days-sizer`, "aria-hidden": "true" });
+  const unitEl = h("span", { class: `${prefix}-unit` });
+  const error = h("p", { class: "field-error days-error", id: `${id}-error`, role: "alert", hidden: true });
+  const edit = h("button", { type: "button", class: "days-edit", "aria-label": "Edit the number of days" }, icon("pencil"), "Edit");
+  edit.addEventListener("click", () => { input.focus(); input.select(); });
+
+  const say = (msg) => {
+    error.textContent = msg || "";
+    error.hidden = !msg;
+    if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  };
+  // 欄寬跟著數字的實際寬度走（同字型的影子量），單位才會緊貼在數字後面
+  const fit = () => {
+    sizer.textContent = input.value || "0";
+    if (sizer.offsetWidth) input.style.width = `${sizer.offsetWidth + 6}px`;
+    unitEl.textContent = unit(last);
+  };
+  input.addEventListener("beforeinput", (e) => {
+    if (e.isComposing || !e.data || !/\D/.test(e.data.normalize("NFKC").trim())) return;
+    e.preventDefault();
+    say(readDays("x", year, total).error);
+  });
+  const read = () => {
+    const r = readDays(input.value, year, total);
+    say(r.error);
+    if (r.days !== undefined) { last = r.days; onDays(last); }
+    fit();
+  };
+  input.addEventListener("input", (e) => { if (!e.isComposing) read(); });
+  input.addEventListener("compositionend", read);
+  // 清空就離開、或留著不合理的數字：回到畫面上正在用的那個天數
+  input.addEventListener("blur", () => { input.value = String(last); say(null); fit(); });
+  return { node: h("div", null, h("div", { class: prefix === "q-days" ? "q-days" : "days-field" }, input, unitEl, sizer, edit), error), fit };
+}
+
 /** 今年的課稅年度、今天、參數與預設天數（從 1 月 1 日起每天都在；入境當天不算，所以是第幾天減一） */
 export function residencyContext(state) {
   const t = taipeiParts();
@@ -42,28 +101,15 @@ export function residencyAsk({ state, params, route, headingLevel = "h2" }) {
   const tax = state.content.tax;
   const grid = yearGrid({ year, todayYmd, line: P.residency_days.value });
 
-  const fromUrl = params.get("days");
-  const start = fromUrl !== null && fromUrl !== "" ? Math.max(0, Number(fromUrl) || 0) : elapsed;
-
-  const input = h("input", {
-    id: "days", class: "days-input", type: "number", inputmode: "numeric", min: "0", max: String(grid.total),
-    value: String(start), "aria-describedby": "days-hint",
-  });
-  const unit = h("span", { class: "days-unit" });
-  const sizer = h("span", { class: "days-input days-sizer", "aria-hidden": "true" });
+  const fromUrl = daysFromParam(params.get("days"), grid.total);
+  const start = fromUrl ?? elapsed;
   const hint = h("p", { class: "days-hint", id: "days-hint" });
 
   const statusSlot = h("div", { class: "fig" });
-  const estimateLink = h("a", { class: "fig link" });
 
-  const paint = (days, { sync = true } = {}) => {
-    const d = Math.max(0, Math.min(grid.total, Math.floor(Number(days) || 0)));
+  const paint = (d, { sync = true } = {}) => {
     grid.update(d);
-    // 欄寬跟著數字的實際寬度走，「days」才會緊貼在數字後面（用同字型的影子量）
-    sizer.textContent = String(input.value || d);
-    if (sizer.offsetWidth) input.style.width = `${sizer.offsetWidth + 6}px`;
-    unit.textContent = d === 1 ? "day" : "days";
-    hint.textContent = String(d) === String(elapsed) && fromUrl === null
+    hint.textContent = d === elapsed && fromUrl === null
       ? "Filled in as if you've been here since 1 January. Change it to your own count."
       : "Arrival days don't count; departure days do.";
     const s = statusFor(d, rc);
@@ -71,13 +117,10 @@ export function residencyAsk({ state, params, route, headingLevel = "h2" }) {
       h("p", { class: "fig-l" }, `Your status for ${year}`),
       h("p", { class: `fig-v${s.tone ? ` ${s.tone}` : ""}` }, s.word, factMark("residency_days", state)),
       h("p", { class: "fig-t" }, s.text));
-    estimateLink.href = `#/tax/calculator?year=${year}&days=${d}`;
-    estimateLink.replaceChildren(
-      h("p", { class: "fig-v" }, "Estimate your tax", h("span", { class: "arrow" }, icon("arrow"))),
-      h("p", { class: "fig-t" }, `Uses your ${d} days. Every line shows the official source it comes from.`));
     if (sync) window.site.navigate(route, { days: d }, { replace: true, render: false });
   };
-  input.addEventListener("input", () => paint(input.value));
+  const field = daysField({ id: "days", prefix: "days", value: start, year, total: grid.total,
+    unit: (d) => (d === 1 ? "day" : "days"), onDays: paint });
 
   const next = nextCalendarItem(tax.calendar, todayYmd);
   const deadline = next
@@ -90,12 +133,12 @@ export function residencyAsk({ state, params, route, headingLevel = "h2" }) {
   const node = h("section", { class: "wrap ask" },
     h("div", { class: "ask-q" },
       h("label", { for: "days" }, h(headingLevel, { class: "ask-title" }, `How many days have you been in Taiwan in ${year}?`)),
-      h("div", { class: "days-field" }, input, unit, sizer),
+      field.node,
       hint,
-      h("p", { class: "days-alt" }, "Not sure? ", h("a", { href: `#/tax/calculator?year=${year}&mode=trips` }, "Count from your trips instead"), ": add each arrival and departure and we'll do the counting.")),
+      h("p", { class: "days-alt" }, "Not sure? ", h("a", { href: "#/guide/183-day-rule" }, "See how days are counted"), ", with worked examples for trips in and out.")),
     h("div", { class: "ask-grid" }, grid.el),
-    h("div", { class: "figs" }, statusSlot, deadline, estimateLink));
+    h("div", { class: "figs two" }, statusSlot, deadline));
 
   paint(start, { sync: false });
-  return { node, after: () => paint(input.value, { sync: false }) };
+  return { node, after: field.fit };
 }

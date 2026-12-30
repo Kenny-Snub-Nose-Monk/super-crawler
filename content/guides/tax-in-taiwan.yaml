@@ -102,15 +102,5 @@ sections:
           half of their salary above {{fact:special_talent_threshold}} for five years. It is not automatic:
           {{fact:special_talent_apply}}. Details and a worked example:
           [[guide:tax-benefits|Tax benefits for foreign professionals]].
-  - id: next
-    heading: What to read next
-    blocks:
-      - list:
-          - "[[guide:183-day-rule|Understanding the 183-day rule]] — how days are counted, with examples."
-          - "[[guide:tax-rates|Tax rates for foreign workers]] — what you'll actually pay, side by side."
-          - "[[guide:how-to-file|How to file, step by step]] — dates, documents, e-filing."
-          - "[[guide:employer-withholding|What your employer deducts]] — and what is still your job."
-          - "[[guide:tax-benefits|Gold Card and special incentives]] — the five-year benefit and equity pay."
-          - "[Estimate your tax](#/tax/calculator) — residency first, then the numbers."
 sources: [law_income_tax_act, mof_residency_and_tax, mof_day_counting, law_withholding_rates, gazette_2026_amounts, mof_filing_2026, mof_refund_batches_2026, law_income_basic_tax, ntbt_special_talent_intro]
-related: [183-day-rule, tax-rates, how-to-file]
+related: [183-day-rule, tax-rates, how-to-file, employer-withholding, tax-benefits]

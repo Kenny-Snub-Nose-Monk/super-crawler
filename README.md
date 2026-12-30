@@ -6,7 +6,7 @@
 對象是來台灣工作的高收入外國人，所以網站介面全英文；設計像一份年報：塗佈白紙、墨黑、一個訊號紅、
 嚴格的格線、每個稅務數字都帶註記號連到官方原文（Archivo / Noto Sans TC，詳見 DESIGN.md 與 IMPLEMENTATION.md 第 14 節）。
 個人推薦那條線（`config/interests.yaml` + skill）照舊排除報稅、居留這類活動；
-稅務是網站上另外一塊，給讀者看的指南與試算，不是推薦的活動。
+稅務是網站上另外一塊，給讀者看的指南與居住者天數檢查，不是推薦的活動。
 
 ## 三個目標情境（活動）
 
@@ -22,7 +22,7 @@
 
 - **指南**：照收到的整理文件建議的架構 —— 1 篇總覽 + 5 篇深度（183 天、稅率、申報步驟、雇主扣繳、
   就業金卡與特定專業人才優惠／股權／海外所得）。
-- **試算**：先由天數（或一段段的入出境日期）判斷居住者身分，再算稅。財政部的官方試算不做這一步。
+- **居住者檢查**：填今年在台天數，判斷是不是居住者、還差幾天。個人稅額試算已於 2026-12-28 拿掉。
 - **行事曆**：查調、申報、三批退稅、年度金額公告，依今天的日期標出下一件事。
 
 每一個稅務數字都寫在 `content/tax/facts.yaml`，附上官方原文快照裡的那一句話；爬蟲每週重抓、
@@ -91,14 +91,13 @@ npx @mcp-b/webmcp-local-relay@5.1.0 --widget-origin http://localhost:8765
 
 這行已經寫在專案的 `.mcp.json`：在這個資料夾開 Claude Code，第一次會問要不要啟用 `webmcp-relay`，同意即可。
 先開 Claude Code 對話、再打開
-`http://localhost:8765/?relay=1`（或按頁首的 **Connect Claude**），8 個工具就會出現在 Claude 的工具清單：
+`http://localhost:8765/?relay=1`（或按頁首的 **Connect Claude**），7 個工具就會出現在 Claude 的工具清單：
 
 | 工具 | 做什麼 |
 |---|---|
 | `search_events` / `get_event` | 查活動（日期、類型、關鍵字、免費、英文友善、城市）、看單一活動與同系列的其他場次 |
 | `search_guides` / `get_guide` | 搜尋、閱讀指南；附該節實際引用的官方出處 |
 | `check_tax_residency` | 天數或入出境日期 → 居住者與否（始日不計末日計） |
-| `estimate_tax` | 試算；每一行都帶 fact id、核對狀態與官方網址 |
 | `get_tax_calendar` | 稅務時程，標出已過與下一件 |
 | `get_tax_facts` | 稅務數字本身，附原文引述 |
 
@@ -116,7 +115,7 @@ npx @mcp-b/webmcp-local-relay@5.1.0 --widget-origin http://localhost:8765
 | `config/interests.yaml` | **你要親手維護的檔案**（個人推薦用） |
 | `config/tax_sources.yaml` | 稅務來源清單（官方頁面、要不要跟連結、內容容器） |
 | `content/tax/facts.yaml` | **稅務數字的唯一出處**，每筆附原文引述 |
-| `content/tax/params.yaml` / `calendar.yaml` | 試算參數（只指向 facts）、稅務行事曆 |
+| `content/tax/params.yaml` / `calendar.yaml` | 指南稅額範例的參數（只指向 facts）、稅務行事曆 |
 | `content/guides/*.yaml` | 指南內文（行內 `{{fact:id}}` 引用稅務數字） |
 | `data/events.jsonl` | 活動表 |
 | `data/tax/` | 稅務原文快照與來源索引 |

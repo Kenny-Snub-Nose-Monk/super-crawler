@@ -25,8 +25,6 @@
   --blue: #2b4c7e;         /* 只給註記號與已核對的標記 */
   --blue-soft: #dfe6f0;
   --blue-line: #9fb0cc;    /* 文中可點的數字底線 */
-  --red-on-ink: #ff6a5f;   /* 墨黑底上的紅字（手機試算的底部那一行） */
-  --green-ink: #1f6a3d;    /* 「省了多少」這種好消息 */
 
   --font: "Archivo", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --wrap: 1320px;
@@ -133,6 +131,7 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 /* --- 年報的數字 --- */
 
 .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; border-top: 2px solid var(--ink); }
+.figs.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .fig { display: block; padding: 14px 0 6px; color: var(--ink); text-decoration: none; min-width: 0; }
 .fig-l { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .fig-v { margin: 6px 0 0; font-size: clamp(30px, 3.1vw, 44px); line-height: 1.05; font-weight: 700; font-stretch: 85%; letter-spacing: -.025em; overflow-wrap: anywhere; }
@@ -148,7 +147,7 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
   font-size: 12px; font-weight: 700; font-stretch: 100%; letter-spacing: .02em; line-height: 1;
   color: var(--blue); vertical-align: super; font-variant-numeric: tabular-nums;
 }
-.fig-v .note-mark, .status-word .note-mark { font-size: 13px; vertical-align: top; position: relative; top: .25em; }
+.fig-v .note-mark { font-size: 13px; vertical-align: top; position: relative; top: .25em; }
 .note-mark:hover { text-decoration: underline; text-underline-offset: 2px; }
 .note-mark.drifted { color: var(--red-ink); }
 .note-mark.unchecked { color: var(--ink-3); }
@@ -161,14 +160,19 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .ask-q { grid-column: 1 / span 5; }
 .ask-q label { display: block; cursor: text; }
 .ask-q .ask-title { margin: 0; font-size: clamp(38px, 4.7vw, 66px); line-height: 1.02; font-weight: 700; font-stretch: 85%; letter-spacing: -.035em; }
-.days-field { display: flex; align-items: flex-end; gap: 14px; margin-top: 36px; border-bottom: 3px solid var(--ink); transition: border-color .16s var(--ease); }
-.days-field:focus-within { border-bottom-color: var(--red); }
+/* 可以改的數字跟搜尋框同一種外框，才不會像旁邊的統計數字 */
+.days-field, .q-days { position: relative; display: flex; align-items: flex-end; border: 2px solid var(--ink); background: var(--sheet); }
+.days-field:focus-within, .q-days:focus-within { outline: 2px solid var(--red); outline-offset: 1px; }
+.days-field { gap: 14px; margin-top: 36px; padding: 14px 16px 12px; }
+.days-edit { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 0 6px 8px; border: 0; background: none; cursor: pointer; font-size: 14.5px; font-weight: 650; color: var(--ink-2); }
+.days-edit:hover { color: var(--red-ink); }
+.days-edit .i { width: 18px; height: 18px; }
+.field-error.days-error { margin-top: 10px; }
 .days-input {
   width: 3.4ch; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--ink);
   font: 800 clamp(96px, 10.5vw, 152px)/.86 var(--font); font-stretch: 75%; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
 }
-.days-field { position: relative; }
-.days-sizer { position: absolute; left: 0; top: 0; width: auto; visibility: hidden; white-space: pre; pointer-events: none; }
+.days-input.days-sizer, .q-days-input.days-sizer { position: absolute; left: 0; top: 0; width: auto; visibility: hidden; white-space: pre; pointer-events: none; }
 .days-unit { padding-bottom: 14px; font-size: 22px; font-weight: 650; }
 .days-hint { margin: 12px 0 0; font-size: 15px; color: var(--ink-3); }
 .days-alt { margin: 18px 0 0; max-width: 46ch; font-size: 15.5px; color: var(--ink-2); }
@@ -203,12 +207,6 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .yg-key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 0; font-size: 13.5px; color: var(--ink-3); }
 .yg-key span { display: inline-flex; align-items: center; gap: 8px; }
 .yg-key .yg-c { width: 14px; height: 14px; background: var(--paper-2); }
-.year-grid.compact { margin-top: 18px; }
-.year-grid.compact .yg-rows { gap: 3px; }
-.year-grid.compact .yg-row { grid-template-columns: 28px repeat(31, minmax(0, 1fr)); gap: 2px; }
-.year-grid.compact .yg-m { font-size: 10.5px; }
-.year-grid.compact .yg-c { height: 9px; }
-.year-grid.compact .yg-key .yg-c { width: 11px; height: 11px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -472,9 +470,10 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .answers { display: grid; }
 .answer { display: block; padding: 16px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
 .answer:hover { color: var(--ink); }
-.answer:hover h3 { color: var(--red-ink); }
 .answer h3 { margin: 0; font-size: 19px; font-weight: 650; }
-.answer .answer-src { margin: 2px 0 6px; font-size: 13.5px; color: var(--ink-3); }
+.answer ul { list-style: none; margin: 10px 0 0; padding: 0 0 0 16px; border-left: 2px solid var(--rule); }
+.answer li + li { margin-top: 12px; }
+.answer li a { font-size: 16px; font-weight: 650; }
 .answer p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
 .answer mark { background: var(--red-soft); color: inherit; padding: 0 2px; }
 
@@ -505,6 +504,15 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .aside-card .fig-l { margin: 0; }
 .aside-card .price { font-size: 32px; font-weight: 800; font-stretch: 85%; margin: 2px 0; }
 .aside-card .muted { font-size: 14.5px; margin: 0 0 16px; }
+.cal-phone, .cal-menu { margin: 10px 0 0; }
+.btn.cal-phone { display: none; }
+.cal-menu summary { list-style: none; }
+.cal-menu summary::-webkit-details-marker { display: none; }
+.cal-menu ul { list-style: none; margin: 0; padding: 0; border: 1.5px solid var(--ink); border-top: 0; background: var(--sheet); }
+.cal-menu li + li { border-top: 1px solid var(--rule); }
+.cal-menu li a, .cal-menu li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 15px; font-weight: 550; text-align: left; text-decoration: none; color: var(--ink); }
+.cal-menu li a:hover, .cal-menu li button:hover { background: var(--paper-2); }
+.cal-menu li .i { width: 15px; height: 15px; margin-left: auto; color: var(--ink-3); }
 .sessions { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .sessions a { display: inline-flex; padding: 7px 11px; border: 1px solid var(--rule); font-size: 14.5px; font-weight: 500; color: var(--ink); text-decoration: none; font-variant-numeric: tabular-nums; }
 .sessions a:hover { border-color: var(--ink); }
@@ -591,7 +599,6 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .fact-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 22px 0; }
 .fact-card { padding: 12px 0 14px; border-top: 1px solid var(--ink); }
 .fact-card .v { font-size: 24px; font-weight: 800; font-stretch: 86%; line-height: 1.15; letter-spacing: -.015em; color: var(--ink); overflow-wrap: anywhere; }
-.fact-no { margin-left: 6px; font-size: 12px; font-weight: 700; font-stretch: 100%; letter-spacing: .02em; color: var(--blue); vertical-align: super; }
 .fact-card .l { font-size: 14.5px; color: var(--ink-2); margin: 4px 0 8px; }
 .fact-card .note { font-size: 14px; color: var(--ink-3); margin: -2px 0 8px; }
 .verify { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-3); }
@@ -627,45 +634,12 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .compare-value small { display: block; font-size: 13px; font-weight: 500; font-stretch: 100%; color: var(--ink-3); }
 .compare-foot { margin: 10px 0 0; font-size: 15px; }
 
-/* --- 試算 --- */
-
-.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 64px; padding-block: 24px 64px; align-items: start; }
-.calc fieldset { border: 0; border-top: 2px solid var(--ink); margin: 0 0 12px; padding: 16px 0 26px; min-width: 0; }
-.calc legend { float: left; width: 100%; display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 0; font-size: 21px; font-weight: 700; font-stretch: 90%; }
-.calc legend + * { clear: both; }
-.step-num { display: inline-grid; place-items: center; width: 28px; height: 28px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 700; font-stretch: 100%; flex: none; }
-.calc .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
 .hint-text { font-size: 14px; color: var(--ink-3); margin: 6px 0 0; }
-.effect { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; }
-.effect.saves { color: var(--green-ink); font-weight: 650; }
-.effect.adds { color: var(--red-ink); font-weight: 650; }
-.effect.none { color: var(--ink-3); }
 .seg { display: inline-flex; flex-wrap: wrap; border: 1.5px solid var(--ink); }
 .seg button { border: 0; background: none; padding: 8px 14px; cursor: pointer; font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
 .seg button + button { box-shadow: inset 1.5px 0 0 var(--ink); }
 .seg button:hover { color: var(--ink); background: var(--paper-2); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 650; }
-.stays { list-style: none; padding: 0; margin: 12px 0 8px; display: grid; gap: 12px; }
-.stays li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
-.result { position: sticky; top: 88px; display: grid; gap: 8px; }
-.result-card { border-top: 2px solid var(--ink); padding: 14px 0 20px; }
-.result-h { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-.result-h .step-num { width: 22px; height: 22px; font-size: 12px; background: var(--red); }
-.status-word { margin: 10px 0 0; font-size: 44px; line-height: 1; font-weight: 800; font-stretch: 82%; letter-spacing: -.03em; }
-.status-word.resident { color: var(--red); }
-.status-line { margin: 12px 0 0; color: var(--ink-2); font-size: 15.5px; }
-.big-number { margin: 10px 0 6px; font-size: clamp(52px, 5.6vw, 76px); font-weight: 800; font-stretch: 78%; line-height: .95; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-.rate-line { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; font-size: 14.5px; font-weight: 650; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.breakdown { width: 100%; border-collapse: collapse; font-size: 15px; margin: 18px 0 8px; border-top: 1px solid var(--ink); }
-.breakdown td { padding: 9px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); vertical-align: top; }
-.breakdown td:last-child { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 14px; font-weight: 650; }
-.breakdown tr.subtotal td { color: var(--ink); font-weight: 700; }
-.breakdown tr.total td { color: var(--ink); font-weight: 800; border-top: 2px solid var(--ink); border-bottom: 0; font-size: 17px; padding-top: 11px; }
-.file-line { margin: 14px 0 0; font-size: 15.5px; color: var(--ink); }
-.notes { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--ink-2); border-top: 1px solid var(--rule); }
-.notes li { padding: 8px 0; border-bottom: 1px solid var(--rule); }
-
-.calc-sticky { display: none; }
 
 /* --- 首頁（介紹頁）：三個問題 --- */
 
@@ -681,12 +655,9 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
 .q.lead { padding: 20px 0 22px; }
 .q.lead .q-n { font-size: 96px; color: var(--red); }
 .q.lead .q-title { font-size: 44px; }
-.q-days { display: flex; align-items: flex-end; gap: 12px; border-bottom: 3px solid var(--ink); transition: border-color .16s var(--ease); }
-.q-days:focus-within { border-bottom-color: var(--red); }
+.q-days { gap: 12px; padding: 10px 14px 8px; }
 .q-days-input { width: 3.3ch; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--ink); font: 800 80px/.86 var(--font); font-stretch: 75%; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.q-unit { padding-bottom: 10px; font-size: 18px; font-weight: 650; }
-.q-days { position: relative; }
-.q-sizer { position: absolute; left: 0; top: 0; width: auto; visibility: hidden; white-space: pre; pointer-events: none; }
+.q-days-unit { padding-bottom: 6px; font-size: 18px; font-weight: 650; }
 .q-status { margin-top: 12px; }
 .q-word { margin: 0; font-size: 38px; line-height: 1; font-weight: 800; font-stretch: 82%; letter-spacing: -.03em; }
 .q-word.red { color: var(--red); }
@@ -813,7 +784,7 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
   .ask-q, .ask-grid { grid-column: 1 / -1; }
   .ask-grid { padding-top: 40px; }
   .ask .figs { margin-top: 40px; }
-  .figs { grid-template-columns: minmax(0, 1fr); }
+  .figs, .figs.two { grid-template-columns: minmax(0, 1fr); }
   .fig + .fig { border-top: 1px solid var(--rule); }
   .chapter { margin-top: 56px; }
   .chapter-head, .chapter-body { grid-column: 1 / -1; }
@@ -835,34 +806,19 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
   .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards, .cards.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* minmax(0, 1fr)：1fr 的最小值是內容寬度，表格會把整欄撐得比螢幕還寬 */
-  .event-layout, .guide-layout, .calc { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .event-layout, .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .toc { display: none; }
-  .aside-card, .result { position: static; }
+  .aside-card { position: static; }
   .colophon-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .colophon-grid > div:nth-child(n) { grid-column: auto; }
   .dock {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
     background: var(--paper); border-top: 2px solid var(--ink); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
   .dock a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 650; color: var(--ink-3); padding: 4px 0; text-decoration: none; }
   .dock a[aria-current="page"] { color: var(--red-ink); }
   .agent-toast { bottom: 84px; }
-  .calc-sticky {
-    display: flex; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 24;
-    align-items: baseline; gap: 14px; padding: 10px var(--gutter);
-    background: var(--ink); color: var(--paper); text-decoration: none; font-variant-numeric: tabular-nums;
-    transition: transform .2s var(--ease), opacity .2s var(--ease);
-  }
-  .calc-sticky:hover { color: var(--paper); }
-  /* 底部那一行加上 dock 的高度：聚焦的欄位不能被蓋住 */
-  html:has(.calc-sticky:not(.away)) { scroll-padding-bottom: 140px; }
-  .calc { padding-bottom: 120px; }
-  .calc-sticky.away { transform: translateY(100%); opacity: 0; pointer-events: none; }
-  .cs-days { font-size: 14px; font-weight: 650; }
-  .cs-word { font-size: 17px; font-weight: 800; font-stretch: 88%; }
-  .cs-word.resident { color: var(--red-on-ink); }
-  .cs-tax { margin-left: auto; font-size: 17px; font-weight: 800; font-stretch: 88%; }
   .sticky-cta {
     display: flex; position: fixed; left: 0; right: 0; bottom: 64px; z-index: 24;
     padding: 10px 16px; gap: 14px; align-items: center; justify-content: space-between;
@@ -878,6 +834,8 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
   /* 本機 relay 只有桌面版的 Claude Code 用得到；手機上就不放了 */
   .relay, .desktop-only { display: none; }
   .phone-only { display: block; }
+  .btn.cal-phone { display: flex; }
+  .cal-menu { display: none; }
   .ask-q .ask-title { font-size: 36px; }
   .days-field { margin-top: 26px; }
   .days-input { font-size: 104px; }
@@ -928,9 +886,7 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
   .facts-list > div { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; }
   .fact-cards { grid-template-columns: minmax(0, 1fr); }
   .guide-list .t { font-size: 18px; }
-  .calc .grid2 { grid-template-columns: minmax(0, 1fr); }
   .callout { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .stays li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .compare-row { grid-template-columns: minmax(0, 1fr) auto; }
   /* 來源表：一列疊成一塊，欄名寫在每格前面 */
   .stack-sm { overflow: visible; }
@@ -946,5 +902,4 @@ a:hover > .i, .fig.link:hover .arrow > .i { transform: translateX(3px); }
   .timeline li { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
   .figures-table th { font-size: 14.5px; }
   .figures-table td { font-size: 17px; }
-  .status-word { font-size: 38px; }
 }

@@ -1,4 +1,4 @@
-// 各頁共用的元件：活動卡片與清單列、指南列、fact 卡片、收藏鈕、試算比較。
+// 各頁共用的元件：活動卡片與清單列、指南列、fact 卡片、收藏鈕、稅額比較範例。
 //
 // 一目瞭然的規則：每張活動卡都用同一個順序回答同樣的問題 ——
 // 什麼時候（大號的日期數字＋時間）、在哪裡、要不要錢、聽得懂嗎。
@@ -13,6 +13,7 @@ import {
 import { isSaved, toggleSaved } from "../lib/saved.js";
 import { factTitle, inline } from "../lib/guides.js";
 import { estimate, resolveParams } from "../lib/tax.js";
+import { factMark } from "./report.js";
 
 export const eventHref = (ev) => `#/event/${encodeURIComponent(ev.uid)}`;
 
@@ -156,9 +157,9 @@ export function agenda(events, { pageSize = 30, now } = {}) {
     for (const ev of events.slice(shown, shown + pageSize)) {
       const key = dayKey(ev);
       if (key !== lastKey) {
-        // 換月的地方加一條月份線，31 之後接 8 才不會看起來像倒退
+        // 每個月都有月份標題，第一個月也要：只在換月時才寫，前面那幾天就看不出是哪個月
         const month = /^\d{4}-\d{2}/.test(key) ? key.slice(0, 7) : null;
-        if (month && lastMonth && month !== lastMonth) {
+        if (month && month !== lastMonth) {
           const label = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Taipei", month: "long", year: "numeric" }).format(new Date(ev.starts_at));
           wrap.insertBefore(h("h3", { class: "month-head" }, label), btn);
         }
@@ -235,15 +236,14 @@ export function verifyBadge(fact) {
 
 export function factCard(fact, ctx) {
   if (!fact) return null;
-  const i = ctx && ctx.facts ? Object.keys(ctx.facts).indexOf(fact.id) : -1;
   return h("div", { class: "fact-card" },
-    h("div", { class: "v" }, fact.display, i >= 0 ? h("span", { class: "fact-no" }, `F${i + 1}`) : null),
+    h("div", { class: "v" }, fact.display, ctx && ctx.facts ? factMark(fact.id, ctx) : null),
     h("div", { class: "l" }, fact.label),
     fact.note ? h("div", { class: "note" }, inline(fact.note, ctx)) : null,
     verifyBadge(fact));
 }
 
-/** 指南裡的試算範例：同一支 estimate()，跟試算頁的數字永遠一致；用長條一眼看出差多少 */
+/** 指南裡的稅額比較範例：數字由 estimate() 從 facts 算出來，不寫死在文章裡；用長條一眼看出差多少 */
 export function calcBlock(spec, state) {
   const items = spec.compare || [{ label: spec.label || "Estimated tax", input: spec.input }];
   const results = items.map((item) => ({ item, r: estimate(item.input, resolveParams(state.content.tax, item.input.year)) }));
@@ -256,14 +256,9 @@ export function calcBlock(spec, state) {
       h("span", { class: "compare-label" }, item.label),
       single ? null : h("span", { class: "compare-bar", "aria-hidden": "true" }, h("span", { style: `width:${Math.max(3, (r.total / max) * 100)}%` })),
       h("span", { class: "compare-value" }, money(r.total), h("small", null, `${pct(r.effectiveRate, 1)} of income`))));
-  const q = new URLSearchParams();
-  const last = items[items.length - 1].input;
-  for (const [k, v] of Object.entries(last)) q.set(k, v === true ? "1" : String(v));
   const diff = results.length === 2 ? Math.abs(results[0].r.total - results[1].r.total) : 0;
   return h("figure", { class: "compare" },
     spec.title ? h("figcaption", { class: "compare-title" }, spec.title) : null,
     rows,
-    h("p", { class: "compare-foot" },
-      diff ? h("span", { class: "muted" }, `Difference: ${money(diff)} a year. `) : null,
-      h("a", { href: `#/tax/calculator?${q}` }, "Try it with your numbers", icon("arrow"))));
+    diff ? h("p", { class: "compare-foot" }, h("span", { class: "muted" }, `Difference: ${money(diff)} a year.`)) : null);
 }

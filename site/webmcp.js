@@ -1,4 +1,4 @@
-// WebMCP 工具：讓 AI 助理（例如透過 MCP-B relay 接上的 Claude Code）查活動、讀指南、算稅。
+// WebMCP 工具：讓 AI 助理（例如透過 MCP-B relay 接上的 Claude Code）查活動、讀指南、查稅務規定。
 //
 // 每個工具走的都是畫面同一條路（site/query.js、lib/search.js、lib/tax.js），
 // 而且會把頁面切到同一個結果 —— 助理查到的就是你看到的。
@@ -8,14 +8,13 @@
 // 未知 ≠ 否：活動欄位沒有值時寫成 "unknown"，不要讓助理把 null 讀成「沒有」或「免費」。
 
 import { normalizeParams, findEvent } from "./query.js";
-import { runQuery } from "./views/events.js";
+import { runQuery, cleanKeyword, orderDates } from "./views/events.js";
 import { parseQuery, searchGuides } from "./lib/search.js";
 import { guideToText, plain } from "./lib/guides.js";
 import { estimate, residency, countDays, resolveParams, latestArrivalForResidency } from "./lib/tax.js";
 import { taipeiParts } from "./lib/time.js";
 import { TYPE_META, isEnglishFriendly, formatPrice, formatWhere } from "./lib/format.js";
 import { otherSessions } from "./views/event.js";
-import { paramsFromInput } from "./views/calculator.js";
 import { nextCalendarItem } from "./views/tax.js";
 
 const DEFAULT_LIMIT = 20;
@@ -148,7 +147,7 @@ async function register() {
     async execute(args = {}) {
       const { limit = DEFAULT_LIMIT, english_friendly = false, new_this_week = false, ...raw } = args;
       const n = Math.min(Math.max(1, Math.trunc(limit) || DEFAULT_LIMIT), MAX_LIMIT);
-      const params = normalizeParams(raw);
+      const params = normalizeParams(orderDates({ ...raw, keyword: cleanKeyword(raw.keyword) }));
       const rows = runQuery(state.events, { params, english: english_friendly, fresh: new_this_week, sort: "soonest" });
       const url = { ...params, english: english_friendly, new: new_this_week };
       // 只有「台北時間整天」的邊界才能縮成 YYYY-MM-DD；週六 18:00 或 UTC 時間要原樣帶，
@@ -236,7 +235,7 @@ async function register() {
       const g = state.guidesBySlug[slug];
       if (!g) return err(`No guide ${slug}`);
       const sec = section ? g.sections.find((s) => s.id === section) : null;
-      // 試算範例：用跟網頁同一支 estimate() 算出來，轉成一行文字
+      // 指南裡的比較範例：用跟網頁同一支 estimate() 算出來，轉成一行文字
       const calc = (spec) => {
         const items = spec.compare || [{ label: spec.label || "Estimate", input: spec.input }];
         const parts = items.map((it) => {
@@ -279,17 +278,13 @@ async function register() {
     },
   };
 
-  // 天數：有 stays 用 stays 算；有 days 用 days；都沒給就假設全年在台（365 天）並在回傳裡說出來 ——
-  // 試算頁沒給天數時也是 365，兩邊才會一致
+  // 天數：有 stays 用 stays 算，不然用 days
   const daysFrom = (args, year) => {
     if (Array.isArray(args.stays) && args.stays.length) {
       const { counted, projected } = countDays(args.stays, year, taipeiParts().ymd);
-      return { days: projected, counted, projected, from: "stays", assumed: null };
+      return { days: projected, counted, projected };
     }
-    if (args.days == null) {
-      return { days: 365, counted: null, projected: null, from: "days", assumed: "days not given — assumed a full year in Taiwan (365 days); pass days or stays to change" };
-    }
-    return { days: Math.max(0, Math.trunc(args.days)), counted: null, projected: null, from: "days", assumed: null };
+    return { days: Math.max(0, Math.trunc(args.days)), counted: null, projected: null };
   };
 
   await reg({
@@ -298,7 +293,7 @@ async function register() {
       `Decide whether someone is a Taiwan tax resident for a calendar year. Give either days (total days in Taiwan) or stays (arrival/departure dates). Today is ${today}. ` +
       "Applies the official counting rule (arrival day not counted, departure day counted; trips added up) and the 90 / 183-day thresholds, and explains what the status means. " +
       "With stays and no departure date, days are projected to 31 December and counted-so-far is also returned. " +
-      `${DISCLAIMER} The page opens the calculator with these days.`,
+      `${DISCLAIMER} For the current year, the page opens the residency check with these days.`,
     inputSchema: {
       type: "object",
       properties: { year: yearSchema, days: { type: "integer", minimum: 0, maximum: 366 }, stays: staysSchema },
@@ -311,9 +306,9 @@ async function register() {
       const P = resolveParams(state.content.tax, args.year);
       const d = daysFrom(args, P.year);
       const res = residency(d.days, P);
-      // salary 明確給 0：頁面不要補上預設的年薪（它會顯示「先填薪資」而不是一個沒人問的稅額）
-      const input = { year: P.year, mode: d.from === "stays" ? "trips" : "days", days: d.days, stays: args.stays || [], salary: 0 };
-      go("/tax/calculator", paramsFromInput(input), `Claude checked residency · ${res.days} days`);
+      // 稅務頁的天數工具只看今年；問別的年度時打開頁面但不帶天數，免得畫面顯示成今年的答案
+      const thisYear = P.year === taipeiParts().y;
+      go("/tax", thisYear ? { days: res.days } : null, `Claude checked residency · ${res.days} days in ${P.year}`);
       const meaning = {
         le90: ["Taiwan-source income is withheld at source; no annual return for salary.", "Pay from an overseas employer for work done in Taiwan is not taxed."],
         mid: ["Taiwan-source income is withheld at source (salary usually 18%).", "Pay from an overseas employer for work done in Taiwan is taxable at 18% and must be self-reported before departure or in May."],
@@ -321,7 +316,6 @@ async function register() {
       }[res.band];
       return text({
         year: P.year, days: res.days, days_counted_so_far: d.counted, days_projected_to_year_end: d.projected,
-        assumptions: d.assumed ? [d.assumed] : [],
         status: res.resident ? "resident" : "non-resident", band: res.band, days_short_of_residency: res.toResident,
         // 日期已經過了就給 null —— 不然 AI 會建議一個回不去的抵達日
         latest_arrival_to_be_resident_if_staying: (() => {
@@ -330,65 +324,6 @@ async function register() {
         })(),
         what_it_means: meaning,
         rules: ["residency_days", "day_counting", "foreign_employer_90", "foreign_employer_over_90_rate"].map((id) => factOut(state.facts[id])),
-        page_url: location.href,
-        disclaimer: DISCLAIMER,
-      });
-    },
-  });
-
-  await reg({
-    name: "estimate_tax",
-    description:
-      "Estimate Taiwan income tax for a foreign professional: decides residency from days (or stays), then applies non-resident withholding or resident progressive rates with exemptions, deductions, the rent deduction limits, the special professional (Gold Card) incentive and the minimum tax on overseas income. " +
-      "Every line of the breakdown carries the fact id and official source it uses. Limits: assumes a spouse has no Taiwan income, no detailed itemized deductions, no foreign tax credit. " +
-      `${DISCLAIMER} The page opens the calculator filled with the same inputs.`,
-    inputSchema: {
-      type: "object",
-      properties: {
-        year: yearSchema,
-        days: { type: "integer", minimum: 0, maximum: 366, description: "Days in Taiwan in the tax year (or give stays)." },
-        stays: staysSchema,
-        salary: { type: "number", minimum: 0, description: "Annual salary from a Taiwan employer in NT$, including bonuses." },
-        months: { type: "integer", minimum: 1, maximum: 12, description: "Months the salary covers (non-resident 6%/18% test). Default 12." },
-        foreign_pay: { type: "number", minimum: 0, description: "Pay from an overseas employer for work done in Taiwan, NT$." },
-        other_income: { type: "number", minimum: 0, description: "Other Taiwan-source income, NT$." },
-        married: { type: "boolean", description: "Married, spouse files jointly and has no Taiwan income." },
-        dependents: { type: "integer", minimum: 0, description: "Dependants under 70, including children." },
-        minor_children: { type: "integer", minimum: 0, description: "How many of those dependants are minor children." },
-        elderly_dependents: { type: "integer", minimum: 0, description: "Parents or grandparents aged 70+." },
-        rent: { type: "number", minimum: 0, description: "Annual rent for one's home in Taiwan, NT$." },
-        special_professional: { type: "boolean", description: "Qualifies for the Foreign Professionals Act Art. 22 incentive (special professional permit or Gold Card)." },
-        overseas_income: { type: "number", minimum: 0, description: "Household overseas income (foreign dividends, foreign capital gains), NT$." },
-        leaving_for_good: { type: "boolean", description: "Leaving Taiwan permanently this year." },
-      },
-      additionalProperties: false,
-    },
-    async execute(args = {}) {
-      const P = resolveParams(state.content.tax, args.year);
-      const d = daysFrom(args, P.year);
-      const input = {
-        year: P.year, days: d.days, salary: args.salary || 0, months: args.months, foreignPay: args.foreign_pay,
-        otherIncome: args.other_income, married: args.married, dependents: args.dependents, minors: args.minor_children,
-        elderly: args.elderly_dependents, rent: args.rent, specialTalent: args.special_professional,
-        overseasIncome: args.overseas_income, leavingForGood: args.leaving_for_good,
-      };
-      const r = estimate(input, P);
-      const urlInput = { ...input, mode: d.from === "stays" ? "trips" : "days", stays: args.stays || [] };
-      go("/tax/calculator", paramsFromInput(urlInput), `Claude estimated tax · NT$${Math.round(r.total).toLocaleString("en-US")}`);
-      const factFor = (key) => (key ? state.facts[(P[key] && P[key].fact) || key] : null);
-      return text({
-        year: P.year, residency: { status: r.residency.resident ? "resident" : "non-resident", band: r.residency.band, days: r.residency.days, days_counted_so_far: d.counted },
-        total_tax: Math.round(r.total), effective_rate: Number(r.effectiveRate.toFixed(4)), top_rate: r.marginalRate,
-        regime: r.regime, must_file: r.mustFile, deadline: r.deadline,
-        assumptions: [d.assumed, args.salary == null ? "salary not given — treated as 0" : null].filter(Boolean),
-        breakdown: r.lines.map((l) => {
-          const f = factFor(l.fact);
-          return { label: l.label, amount: l.amount, kind: l.kind, fact: f ? f.id : null, figure: f ? f.display : null, status: f ? f.status : null, source: f && f.sources[0] ? f.sources[0].url : null };
-        }),
-        notes: r.notes,
-        // 有給、但沒有改變稅額的輸入，以及原因（例如租金扣除因稅率 20% 以上不適用）
-        inputs_without_effect: r.effects || {},
-        official_calculator: "https://www.etax.nat.gov.tw/etwmain/etw158w/1502",
         page_url: location.href,
         disclaimer: DISCLAIMER,
       });
